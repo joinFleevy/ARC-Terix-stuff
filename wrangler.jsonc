@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "z1-store-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "d5bdf377-3c2f-4b42-adad-3655e140ff61"
     }
   ]
 }
