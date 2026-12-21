@@ -8,7 +8,7 @@ import {
   getWilayaByCode,
   isValidPromoCode,
   normalizePromoCode,
-} from './data/catalog.js?v=3';
+} from './data/catalog.js?v=4';
 import { STORE_CONFIG } from './data/config.js';
 
 /* ==========================================================================
@@ -27,7 +27,7 @@ const I18N = {
     heroLookbook: 'شوف الصور',
     packLegend: 'الكمية',
     pack1Title: 'قطعة واحدة',
-    pack2Title: 'قطعتان',
+    pack2Title: 'قطعتين',
     pack2Sub: 'توفير 400 دج · توصيل واحد',
     color1Label: 'اللون',
     color1LabelFirst: 'اللون الأول',
@@ -64,7 +64,7 @@ const I18N = {
     promoRemove: 'إزالة',
     promoApplied: 'تم تطبيق خصم 5% على سعر المنتج.',
     promoInvalid: 'هذا الكود غير صحيح. تأكد من الحروف وجرّب مجدداً.',
-    promoDiscountLabel: 'كوبون التخفيض (-5%)',
+    promoDiscountLabel: 'كوبون التخفيض (5%)',
     sumSubtotal: 'المنتج',
     sumShipping: 'التوصيل',
     sumSelectWilaya: 'اختر الولاية',
@@ -325,7 +325,7 @@ const formatDA = (n) =>
 const t = (key) => I18N[state.lang][key] ?? key;
 const colorLabel = (c, short = false) =>
   state.lang === 'fr' ? (short ? c.shortFr : c.fr) : (short ? c.shortAr : c.ar);
-const money = (n) => `${formatDA(n)}\u00A0${t('currency')}`;
+const money = (n) => `\u2066${formatDA(n)}\u2069\u00A0${t('currency')}`;
 
 /* ==========================================================================
    DOM References
@@ -518,7 +518,7 @@ function updateOrderPricing() {
   if (pricing.discount > 0 && pricing.promoCode) {
     sumDiscountRow.classList.add('is-applied');
     sumDiscountLabel.textContent = `${t('promoDiscountLabel')} (${pricing.promoCode})`;
-    sumDiscount.textContent = `-${money(pricing.discount)}`;
+    sumDiscount.textContent = `\u2066-${formatDA(pricing.discount)}\u2069\u00A0${t('currency')}`;
     promoApplyBtn.textContent = t('promoRemove');
   } else {
     sumDiscountRow.classList.remove('is-applied');
@@ -531,7 +531,7 @@ function updateOrderPricing() {
   sumTotal.textContent = money(pricing.total);
 
   if (!state.submitting) {
-    submitBtnText.textContent = `${t('submitLabelPrefix')} \u2066${money(pricing.total)}\u2069`;
+    submitBtnText.textContent = `${t('submitLabelPrefix')} ${money(pricing.total)}`;
   }
 
   stickyThumb.src = c1.thumb;
@@ -1171,11 +1171,11 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
    ========================================================================== */
 const heroSection = $('.hero');
 const orderSection = $('#order-section');
-if ('IntersectionObserver' in window && heroSection && orderSection && stickyBar) {
+if ('IntersectionObserver' in window && heroSection && form && stickyBar) {
   let heroVisible = true;
-  let orderVisible = false;
+  let formVisible = false;
   const syncSticky = () => {
-    stickyBar.classList.toggle('is-hidden', heroVisible || orderVisible);
+    stickyBar.classList.toggle('is-hidden', heroVisible || formVisible);
   };
   new IntersectionObserver(
     (entries) => {
@@ -1186,12 +1186,19 @@ if ('IntersectionObserver' in window && heroSection && orderSection && stickyBar
   ).observe(heroSection);
   new IntersectionObserver(
     (entries) => {
-      orderVisible = entries[0].isIntersecting;
-      if (orderVisible) bumpStep('gallery');
+      formVisible = entries[0].isIntersecting;
       syncSticky();
     },
-    { threshold: 0.08 }
-  ).observe(orderSection);
+    { threshold: 0.05 }
+  ).observe(form);
+  if (orderSection) {
+    new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) bumpStep('gallery');
+      },
+      { threshold: 0.08 }
+    ).observe(orderSection);
+  }
 }
 
 /* ==========================================================================

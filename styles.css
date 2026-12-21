@@ -72,8 +72,6 @@ button, .lang-btn, label.tile, .swatch-circle-btn, .color-preview-btn {
 
 .num {
   font-variant-numeric: tabular-nums;
-  direction: ltr;
-  unicode-bidi: isolate;
 }
 
 .visually-hidden:where(:not(:focus-within, :active)) {
@@ -464,8 +462,8 @@ html[dir="rtl"] .hero-title {
   position: absolute;
   inset-block-start: 50%;
   transform: translateY(-50%);
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(10, 10, 10, 0.14);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.88);
@@ -519,18 +517,24 @@ html[dir="rtl"] .stage-mode-pill {
 }
 
 .stage-mode-btn {
-  min-height: 32px;
-  padding: 0 0.85rem;
+  min-height: 40px;
+  padding: 0 0.95rem;
   border: 0;
   border-radius: 0;
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 140ms ease, color 140ms ease;
+}
+
+@media (pointer: coarse) {
+  .stage-mode-btn {
+    min-height: 44px;
+  }
 }
 
 .stage-mode-btn[aria-pressed="true"] {
@@ -543,13 +547,13 @@ html[dir="rtl"] .stage-mode-pill {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding-block: 0.55rem 0.25rem;
+  gap: 0.1rem;
+  padding-block: 0.25rem 0.1rem;
 }
 
 .stage-dot {
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1515,7 +1519,18 @@ html[dir="rtl"] .look-nav-btn svg {
   gap: 0.5rem 1.25rem;
 }
 
+/* Mobile keeps only the zero-scroll stage color picker (avoids duplicate pickers) */
+@media (max-width: 959px) {
+  #color1-group,
+  #color2-group {
+    display: none;
+  }
+}
+
 .footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink-secondary);
   text-decoration: none;
   font-size: 0.84rem;
@@ -1767,15 +1782,13 @@ html[dir="rtl"] .look-nav-btn svg {
     padding-block-end: 2.5rem;
   }
   .stage-frame {
+    width: 100%;
     aspect-ratio: 4 / 5;
+    max-height: calc(100svh - var(--header-h) - 88px);
+    min-height: 460px;
   }
   .stage-color-bar {
-    padding-inline: 1.25rem;
-  }
-  .stage-swatch-row {
-    justify-content: flex-start;
-    gap: 0.4rem;
-    max-width: none;
+    display: none;
   }
   .detail-diptych {
     display: grid;
