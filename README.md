@@ -18,7 +18,7 @@ Bilingual (**Arabic / Darja RTL** + **French LTR**) static landing page for **Z1
    Copy `result[0].message.chat.id`.
 3. Configure environment variables:
    - `TELEGRAM_BOT_TOKEN`
-   - `TELEGRAM_CHAT_ID`
+   - `TELEGRAM_CHAT_ID` (supports one ID or multiple comma-separated IDs, e.g. `id1,id2`, so every team member receives orders simultaneously — make sure each recipient has pressed `/start` on `@Z1storebot` at least once)
 
 > If `TELEGRAM_CHAT_ID` is left empty, the backend tries to auto-discover the latest chat from `getUpdates`, but setting `TELEGRAM_CHAT_ID` explicitly is strongly recommended for production.
 
