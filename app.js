@@ -422,54 +422,73 @@ form.addEventListener(
 );
 
 /* ==========================================================================
-   Controls
+   Controls (with progressive View Transitions)
    ========================================================================== */
+const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+function withViewTransition(fn) {
+  if (!document.startViewTransition || reducedMotionQuery.matches) {
+    fn();
+    return;
+  }
+  document.startViewTransition(fn);
+}
+
 $$('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
 });
 
 thumbStrip.addEventListener('click', (e) => {
   const btn = e.target.closest('.thumb-btn');
-  if (!btn) return;
-  state.previewColor = btn.dataset.color;
-  state.color1 = btn.dataset.color;
-  updateStage();
-  updateOrderPricing();
+  if (!btn || btn.dataset.color === state.previewColor) return;
+  withViewTransition(() => {
+    state.previewColor = btn.dataset.color;
+    state.color1 = btn.dataset.color;
+    updateStage();
+    updateOrderPricing();
+  });
 });
 
 function stepPreview(dir) {
   const idx = COLORS.findIndex((c) => c.id === state.previewColor);
   const nextColor = COLORS[(idx + dir + COLORS.length) % COLORS.length].id;
-  state.previewColor = nextColor;
-  state.color1 = nextColor;
-  updateStage();
-  updateOrderPricing();
+  withViewTransition(() => {
+    state.previewColor = nextColor;
+    state.color1 = nextColor;
+    updateStage();
+    updateOrderPricing();
+  });
 }
 $('#stage-prev').addEventListener('click', () => stepPreview(-1));
 $('#stage-next').addEventListener('click', () => stepPreview(1));
 
 color1Swatches.addEventListener('click', (e) => {
   const btn = e.target.closest('.swatch-circle-btn');
-  if (!btn) return;
-  state.color1 = btn.dataset.color;
-  state.previewColor = btn.dataset.color;
-  updateStage();
-  updateOrderPricing();
+  if (!btn || (btn.dataset.color === state.color1 && btn.dataset.color === state.previewColor)) return;
+  withViewTransition(() => {
+    state.color1 = btn.dataset.color;
+    state.previewColor = btn.dataset.color;
+    updateStage();
+    updateOrderPricing();
+  });
 });
 
 color2Swatches.addEventListener('click', (e) => {
   const btn = e.target.closest('.swatch-circle-btn');
-  if (!btn) return;
-  state.color2 = btn.dataset.color;
-  state.previewColor = btn.dataset.color;
-  updateStage();
-  updateOrderPricing();
+  if (!btn || (btn.dataset.color === state.color2 && btn.dataset.color === state.previewColor)) return;
+  withViewTransition(() => {
+    state.color2 = btn.dataset.color;
+    state.previewColor = btn.dataset.color;
+    updateStage();
+    updateOrderPricing();
+  });
 });
 
 $$('input[name="qty"]').forEach((radio) => {
   radio.addEventListener('change', () => {
-    state.qty = Number(radio.value) === 2 ? 2 : 1;
-    updateOrderPricing();
+    withViewTransition(() => {
+      state.qty = Number(radio.value) === 2 ? 2 : 1;
+      updateOrderPricing();
+    });
   });
 });
 
@@ -599,8 +618,45 @@ $('#new-order-btn').addEventListener('click', () => {
 });
 
 /* ==========================================================================
-   Native Lightbox + Safari Fallback
+   Native Lightbox + Animated Top-Layer Exit Fallback + Safari closedby
    ========================================================================== */
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+}
+
+async function closeTopLayer(dialog) {
+  if (!dialog.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute('data-closing', '');
+    const animations = dialog.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 1000)),
+      ]);
+    }
+    if (!dialog.hasAttribute('data-closing')) return;
+    dialog.removeAttribute('data-closing');
+  }
+  dialog.close();
+}
+
 $('#lookbook-grid').addEventListener('click', (e) => {
   const item = e.target.closest('.look-item');
   if (!item) return;
@@ -608,10 +664,16 @@ $('#lookbook-grid').addEventListener('click', (e) => {
   lightboxImg.src = item.dataset.full;
   lightboxImg.alt = caption;
   lightboxCaption.textContent = caption;
+  lightbox.removeAttribute('data-closing');
   lightbox.showModal();
 });
 
-$('#lightbox-close').addEventListener('click', () => lightbox.close());
+$('#lightbox-close').addEventListener('click', () => closeTopLayer(lightbox));
+
+lightbox.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeTopLayer(lightbox);
+});
 
 if (!('closedBy' in HTMLDialogElement.prototype)) {
   lightbox.addEventListener('click', (event) => {
@@ -622,7 +684,7 @@ if (!('closedBy' in HTMLDialogElement.prototype)) {
       event.clientY <= rect.top + rect.height &&
       rect.left <= event.clientX &&
       event.clientX <= rect.left + rect.width;
-    if (!inside) lightbox.close();
+    if (!inside) closeTopLayer(lightbox);
   });
 }
 
