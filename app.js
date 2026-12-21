@@ -1,10 +1,15 @@
 import {
   COLORS,
+  PRICE_1,
+  PRICE_2,
   WILAYAS,
   computeOrderTotal,
   getColorById,
   getWilayaByCode,
+  isValidPromoCode,
+  normalizePromoCode,
 } from './data/catalog.js';
+import { STORE_CONFIG } from './data/config.js';
 
 /* ==========================================================================
    Translations (Natural AR/Darja RTL + FR LTR)
@@ -17,13 +22,13 @@ const I18N = {
     navOrder: 'اطلب',
     currency: 'دج',
     heroLead: 'بوني جاكار شتوي بـ 6 ألوان. التوصيل لـ 58 ولاية والدفع عند الاستلام.',
-    heroDuoInline: 'الزوج 5\u00A0400\u00A0دج',
+    heroDuoInline: 'الزوج 5\u00A0200\u00A0دج',
     heroCta: 'اختر اللون واطلب',
     heroLookbook: 'شوف الصور',
     packLegend: 'الكمية',
     pack1Title: 'قطعة واحدة',
     pack2Title: 'قطعتان',
-    pack2Sub: 'توفير 400 دج',
+    pack2Sub: 'توفير 400 دج · توصيل واحد',
     color1Label: 'اللون',
     color1LabelFirst: 'اللون الأول',
     color2Label: 'اللون الثاني',
@@ -37,20 +42,33 @@ const I18N = {
     wilayaError: 'اختر الولاية لحساب سعر التوصيل.',
     deliveryLegend: 'التوصيل',
     deskTitle: 'مكتب التوصيل',
+    deskFrom: 'ابتداءً من 400\u00A0دج',
     homeTitle: 'توصيل للمنزل',
+    homeFrom: 'ابتداءً من 500\u00A0دج',
     addressLabelOptional: 'البلدية / المكتب (اختياري)',
     addressLabelRequired: 'البلدية والعنوان',
     addressPlaceholder: 'البلدية، الحي...',
     addressError: 'أدخل البلدية والعنوان للتوصيل للمنزل.',
+    promoToggle: 'عندك كود تخفيض؟',
+    promoPlaceholder: 'Z1-10-XXXX',
+    promoApply: 'تطبيق',
+    promoRemove: 'إزالة',
+    promoApplied: 'تم تطبيق خصم 10% على سعر المنتج.',
+    promoInvalid: 'هذا الكود غير صحيح. تأكد من الحروف وجرّب مجدداً.',
+    promoDiscountLabel: 'كود التخفيض (-10%)',
     sumSubtotal: 'المنتج',
     sumShipping: 'التوصيل',
     sumSelectWilaya: 'اختر الولاية',
     sumTotal: 'الإجمالي عند الاستلام',
     submitLabelPrefix: 'تأكيد الطلب —',
     submitting: 'جاري الإرسال...',
-    formTrustNote: 'الدفع عند الاستلام بعد فتح الطرد · توصيل World Express في علبة محمية',
+    formTrustNote: 'الدفع عند الاستلام بعد فتح الطرد · كود خصم 10% على طلبيتك الجاية',
     successTitle: 'تم تسجيل طلبك',
     successDesc: 'سنتصل بك لتأكيد الطلب قبل الإرسال.',
+    rewardTitle: 'هديتك: خصم 10% على طلبيتك الجاية من Z1',
+    copyCode: 'نسخ الكود',
+    copiedCode: 'تم النسخ',
+    rewardNote: 'احتفظ بالكود ولا صوّرو باش تستعملو في أي طلبية جاية.',
     newOrderBtn: 'طلبية جديدة',
     errGeneric: 'تعذر إرسال الطلب حالياً. حاول مرة أخرى.',
     errNetwork: 'تعذر الاتصال بالشبكة. تحقق من الإنترنت وحاول مجدداً.',
@@ -69,13 +87,13 @@ const I18N = {
     navOrder: 'Commander',
     currency: 'DA',
     heroLead: 'Bonnet jacquard d’hiver en 6 coloris. Livraison 58 wilayas, paiement à la livraison.',
-    heroDuoInline: 'Les 2 à 5\u00A0400\u00A0DA',
+    heroDuoInline: 'Les 2 à 5\u00A0200\u00A0DA',
     heroCta: 'Choisir et commander',
     heroLookbook: 'Voir le lookbook',
     packLegend: 'Quantité',
     pack1Title: '1 pièce',
     pack2Title: '2 pièces',
-    pack2Sub: 'Économisez 400 DA',
+    pack2Sub: 'Économisez 400 DA · 1 livraison',
     color1Label: 'Coloris',
     color1LabelFirst: 'Coloris 1',
     color2Label: 'Coloris 2',
@@ -89,20 +107,33 @@ const I18N = {
     wilayaError: 'Sélectionnez votre wilaya pour calculer la livraison.',
     deliveryLegend: 'Livraison',
     deskTitle: 'Stop Desk',
+    deskFrom: 'dès 400\u00A0DA',
     homeTitle: 'À domicile',
+    homeFrom: 'dès 500\u00A0DA',
     addressLabelOptional: 'Commune / Bureau (optionnel)',
     addressLabelRequired: 'Commune et adresse',
     addressPlaceholder: 'Commune, quartier...',
     addressError: 'Précisez la commune et l’adresse pour la livraison à domicile.',
+    promoToggle: 'Vous avez un code promo ?',
+    promoPlaceholder: 'Z1-10-XXXX',
+    promoApply: 'Appliquer',
+    promoRemove: 'Retirer',
+    promoApplied: 'Réduction de 10% appliquée sur le produit.',
+    promoInvalid: 'Code promo invalide. Vérifiez et réessayez.',
+    promoDiscountLabel: 'Code promo (-10%)',
     sumSubtotal: 'Sous-total',
     sumShipping: 'Livraison',
     sumSelectWilaya: 'Choisir wilaya',
     sumTotal: 'Total à payer',
     submitLabelPrefix: 'Confirmer —',
     submitting: 'Envoi...',
-    formTrustNote: 'Paiement à la livraison après vérification · Expédié en boîte rigide via World Express',
+    formTrustNote: 'Paiement à la livraison après vérification · Code -10% offert pour la prochaine commande',
     successTitle: 'Commande enregistrée',
     successDesc: 'Nous vous appelons rapidement pour confirmer l’expédition.',
+    rewardTitle: 'Cadeau : -10% sur votre prochaine commande Z1',
+    copyCode: 'Copier le code',
+    copiedCode: 'Copié',
+    rewardNote: 'Gardez ce code ou faites une capture pour votre prochain achat.',
     newOrderBtn: 'Nouvelle commande',
     errGeneric: 'Impossible d’envoyer la commande. Réessayez.',
     errNetwork: 'Erreur réseau. Vérifiez votre connexion.',
@@ -117,6 +148,126 @@ const I18N = {
 };
 
 /* ==========================================================================
+   First-Touch Attribution + Zero-LCP-Impact Analytics / Pixel Hooks
+   ========================================================================== */
+const pageEnteredAt = Date.now();
+let initiatedCheckout = false;
+
+function detectAttribution() {
+  const cached = (() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('z1_attr') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+  if (cached) return cached;
+
+  const params = new URLSearchParams(window.location.search);
+  const utmSource = (params.get('utm_source') || '').trim();
+  const utmCampaign = (params.get('utm_campaign') || '').trim();
+  const ref = document.referrer || '';
+  const refLower = ref.toLowerCase();
+
+  let source = 'Direct';
+  if (utmSource) {
+    source = utmSource;
+  } else if (params.has('ttclid') || refLower.includes('tiktok')) {
+    source = 'TikTok';
+  } else if (refLower.includes('instagram')) {
+    source = 'Instagram';
+  } else if (params.has('fbclid') || refLower.includes('facebook') || refLower.includes('fb.com') || refLower.includes('messenger')) {
+    source = 'Facebook';
+  } else if (refLower.includes('whatsapp') || refLower.includes('wa.me')) {
+    source = 'WhatsApp';
+  } else if (refLower.includes('google.')) {
+    source = 'Google';
+  } else if (ref) {
+    try {
+      source = new URL(ref).hostname.replace(/^www\./, '');
+    } catch {
+      source = 'Referral';
+    }
+  }
+
+  const device = window.matchMedia('(pointer: coarse)').matches ? 'Mobile' : 'Desktop';
+  const attr = { source, referrer: ref.slice(0, 100), utmCampaign: utmCampaign.slice(0, 60), device };
+  try {
+    sessionStorage.setItem('z1_attr', JSON.stringify(attr));
+  } catch {
+    // Ignore storage restriction
+  }
+  return attr;
+}
+
+const attribution = detectAttribution();
+
+function trackEvent(eventName, params = {}) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params);
+    }
+    if (typeof window.fbq === 'function') {
+      window.fbq('track', eventName, params);
+    }
+    if (window.ttq && typeof window.ttq.track === 'function') {
+      window.ttq.track(eventName, params);
+    }
+  } catch {
+    // Never break checkout flow for analytics
+  }
+}
+
+function loadOptionalAnalytics() {
+  const { ga4MeasurementId, metaPixelId, tiktokPixelId, cloudflareAnalyticsToken } = STORE_CONFIG;
+
+  if (cloudflareAnalyticsToken) {
+    const cf = document.createElement('script');
+    cf.defer = true;
+    cf.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    cf.setAttribute('data-cf-beacon', JSON.stringify({ token: cloudflareAnalyticsToken }));
+    document.head.appendChild(cf);
+  }
+
+  if (ga4MeasurementId) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag() { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', ga4MeasurementId, { anonymize_ip: true });
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4MeasurementId)}`;
+    document.head.appendChild(s);
+  }
+
+  if (metaPixelId) {
+    /* eslint-disable */
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    /* eslint-enable */
+    window.fbq('init', metaPixelId);
+    window.fbq('track', 'PageView');
+    window.fbq('track', 'ViewContent', { currency: 'DZD', value: PRICE_1 });
+  }
+
+  if (tiktokPixelId) {
+    const tt = document.createElement('script');
+    tt.async = true;
+    tt.src = 'https://analytics.tiktok.com/i18n/pixel/events.js';
+    document.head.appendChild(tt);
+  }
+}
+
+window.addEventListener('load', () => {
+  const run = () => loadOptionalAnalytics();
+  if ('requestIdleCallback' in window) window.requestIdleCallback(run, { timeout: 2500 });
+  else setTimeout(run, 800);
+});
+
+/* ==========================================================================
    State
    ========================================================================== */
 const state = {
@@ -127,6 +278,7 @@ const state = {
   wilayaCode: '',
   deliveryType: 'stop_desk',
   previewColor: 'orca',
+  promoCode: '',
   submitting: false,
 };
 
@@ -163,7 +315,13 @@ const rateDesk = $('#rate-desk');
 const rateHome = $('#rate-home');
 const delayDesk = $('#delay-desk');
 const delayHome = $('#delay-home');
+const promoInput = $('#promo-input');
+const promoApplyBtn = $('#promo-apply-btn');
+const promoFeedback = $('#promo-feedback');
 const sumSubtotal = $('#sum-subtotal');
+const sumDiscountRow = $('#sum-discount-row');
+const sumDiscountLabel = $('#sum-discount-label');
+const sumDiscount = $('#sum-discount');
 const sumShipping = $('#sum-shipping');
 const sumTotal = $('#sum-total');
 const headerLivePrice = $('#header-live-price');
@@ -176,6 +334,8 @@ const stickyPrice = $('#sticky-price');
 const lightbox = $('#lightbox');
 const lightboxImg = $('#lightbox-img');
 const lightboxCaption = $('#lightbox-caption');
+const rewardCodeEl = $('#reward-code');
+const rewardCopyBtn = $('#reward-copy-btn');
 
 /* ==========================================================================
    Render Gallery, Swatches & 58 Wilayas
@@ -235,7 +395,7 @@ function updateStage() {
 
 function updateOrderPricing() {
   const wilaya = getWilayaByCode(state.wilayaCode);
-  const pricing = computeOrderTotal(state.qty, wilaya, state.deliveryType);
+  const pricing = computeOrderTotal(state.qty, wilaya, state.deliveryType, state.promoCode);
 
   color2Group.hidden = state.qty !== 2;
   color1Legend.textContent = state.qty === 2 ? t('color1LabelFirst') : t('color1Label');
@@ -258,8 +418,8 @@ function updateOrderPricing() {
     delayDesk.textContent = wilaya.delay;
     delayHome.textContent = wilaya.delay;
   } else {
-    rateDesk.textContent = '—';
-    rateHome.textContent = '—';
+    rateDesk.textContent = t('deskFrom');
+    rateHome.textContent = t('homeFrom');
     delayDesk.textContent = 'World Express';
     delayHome.textContent = 'World Express';
   }
@@ -275,11 +435,22 @@ function updateOrderPricing() {
     syncAria(addressInput, false);
   }
 
-  $('#hero-price-single').textContent = money(2900);
-  $('#pack1-price').textContent = money(2900);
-  $('#pack2-price').textContent = money(5400);
-  headerLivePrice.textContent = money(pricing.subtotal);
+  $('#hero-price-single').textContent = money(PRICE_1);
+  $('#pack1-price').textContent = money(PRICE_1);
+  $('#pack2-price').textContent = money(PRICE_2);
+  headerLivePrice.textContent = money(pricing.discountedSubtotal);
   sumSubtotal.textContent = money(pricing.subtotal);
+
+  if (pricing.discount > 0 && pricing.promoCode) {
+    sumDiscountRow.hidden = false;
+    sumDiscountLabel.textContent = `${t('promoDiscountLabel')} (${pricing.promoCode})`;
+    sumDiscount.textContent = `-${money(pricing.discount)}`;
+    promoApplyBtn.textContent = t('promoRemove');
+  } else {
+    sumDiscountRow.hidden = true;
+    promoApplyBtn.textContent = t('promoApply');
+  }
+
   sumShipping.textContent = wilaya ? `${money(pricing.shipping)} (${wilaya.delay})` : t('sumSelectWilaya');
   sumTotal.textContent = money(pricing.total);
 
@@ -290,7 +461,7 @@ function updateOrderPricing() {
   stickyThumb.src = c1.thumb;
   stickyColor.textContent =
     state.qty === 2 ? `${colorLabel(c1, true)} + ${colorLabel(c2, true)}` : colorLabel(c1, true);
-  stickyPrice.textContent = money(wilaya ? pricing.total : pricing.subtotal);
+  stickyPrice.textContent = money(wilaya ? pricing.total : pricing.discountedSubtotal);
 }
 
 function applyLanguage(lang) {
@@ -348,7 +519,7 @@ const flagged = new WeakSet();
 const announced = new WeakSet();
 
 const syncAria = (el, announce = false) => {
-  if (!el?.matches?.('input, select') || el.type === 'radio' || el.name === 'website') return;
+  if (!el?.matches?.('input, select') || el.type === 'radio' || el.name === 'website' || el.id === 'promo-input') return;
   const invalid = supportsUserInvalid
     ? el.matches(':user-invalid')
     : el.classList.contains('user-invalid-fallback');
@@ -375,6 +546,17 @@ const syncAria = (el, announce = false) => {
 };
 
 form.querySelectorAll('input, select').forEach((el) => syncAria(el));
+
+form.addEventListener(
+  'focusin',
+  (e) => {
+    if (!initiatedCheckout && e.target.matches('input, select') && e.target.name !== 'website') {
+      initiatedCheckout = true;
+      trackEvent('InitiateCheckout', { currency: 'DZD', value: state.qty === 2 ? PRICE_2 : PRICE_1 });
+    }
+  },
+  true
+);
 
 form.addEventListener(
   'blur',
@@ -420,6 +602,51 @@ form.addEventListener(
   },
   true
 );
+
+/* ==========================================================================
+   Promo Code Controls
+   ========================================================================== */
+function showPromoFeedback(message, isValid) {
+  promoFeedback.textContent = message;
+  promoFeedback.hidden = false;
+  promoFeedback.classList.toggle('is-valid', isValid);
+  promoFeedback.classList.toggle('is-error', !isValid);
+}
+
+promoApplyBtn.addEventListener('click', () => {
+  if (state.promoCode) {
+    state.promoCode = '';
+    promoInput.value = '';
+    promoInput.disabled = false;
+    promoFeedback.hidden = true;
+    updateOrderPricing();
+    return;
+  }
+
+  const candidate = normalizePromoCode(promoInput.value);
+  if (!candidate) {
+    showPromoFeedback(t('promoInvalid'), false);
+    promoInput.focus();
+    return;
+  }
+  if (!isValidPromoCode(candidate)) {
+    showPromoFeedback(t('promoInvalid'), false);
+    promoInput.focus();
+    return;
+  }
+  state.promoCode = candidate;
+  promoInput.value = candidate;
+  promoInput.disabled = true;
+  showPromoFeedback(t('promoApplied'), true);
+  updateOrderPricing();
+});
+
+promoInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.isComposing) {
+    e.preventDefault();
+    promoApplyBtn.click();
+  }
+});
 
 /* ==========================================================================
    Controls (with progressive View Transitions)
@@ -513,11 +740,11 @@ function escapeText(s) {
   return div.innerHTML;
 }
 
-function showSuccessView(orderId, payload) {
+function showSuccessView(orderId, nextOrderCode, payload) {
   const wilaya = getWilayaByCode(payload.wilayaCode);
   const c1 = getColorById(payload.color1);
   const c2 = payload.qty === 2 ? getColorById(payload.color2) : null;
-  const pricing = computeOrderTotal(payload.qty, wilaya, payload.deliveryType);
+  const pricing = computeOrderTotal(payload.qty, wilaya, payload.deliveryType, payload.promoCode);
   const deliveryText = payload.deliveryType === 'domicile' ? t('homeTitle') : t('deskTitle');
   const wilayaText = wilaya
     ? `${String(wilaya.code).padStart(2, '0')} — ${state.lang === 'fr' ? wilaya.fr : wilaya.ar}`
@@ -525,18 +752,42 @@ function showSuccessView(orderId, payload) {
   const colorsText = c2 ? `${colorLabel(c1)} + ${colorLabel(c2)}` : colorLabel(c1);
 
   $('#success-ref').textContent = `#${orderId}`;
+  rewardCodeEl.textContent = nextOrderCode || 'Z1NEXT10';
+  rewardCopyBtn.textContent = t('copyCode');
+
   $('#success-summary').innerHTML = `
     <div><strong>${t('nameLabel')}:</strong> ${escapeText(payload.fullName)}</div>
     <div><strong>${t('phoneLabel')}:</strong> <span class="num">${escapeText(payload.phone)}</span></div>
     <div><strong>${t('wilayaLabel')}:</strong> ${escapeText(wilayaText)} · ${escapeText(deliveryText)}</div>
     <div><strong>${t('color1Label')}:</strong> ${escapeText(colorsText)}</div>
+    ${pricing.discount > 0 ? `<div><strong>${t('promoDiscountLabel')}:</strong> <span class="num">-${money(pricing.discount)}</span></div>` : ''}
     <div><strong>${t('sumTotal')}:</strong> <span class="num">${money(pricing.total)}</span></div>
   `;
 
   form.hidden = true;
   orderSuccess.hidden = false;
   orderSuccess.focus();
+
+  trackEvent('Purchase', {
+    currency: 'DZD',
+    value: pricing.total,
+    transaction_id: orderId,
+    num_items: payload.qty,
+  });
 }
+
+rewardCopyBtn.addEventListener('click', async () => {
+  const code = rewardCodeEl.textContent.trim();
+  try {
+    await navigator.clipboard.writeText(code);
+    rewardCopyBtn.textContent = t('copiedCode');
+    setTimeout(() => {
+      rewardCopyBtn.textContent = t('copyCode');
+    }, 2000);
+  } catch {
+    rewardCopyBtn.textContent = code;
+  }
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -558,6 +809,7 @@ form.addEventListener('submit', async (e) => {
     return;
   }
 
+  const timeOnPageSec = Math.max(0, Math.round((Date.now() - pageEnteredAt) / 1000));
   const payload = {
     fullName: $('#fullName').value.trim(),
     phone: $('#phone').value.trim(),
@@ -567,8 +819,10 @@ form.addEventListener('submit', async (e) => {
     qty: state.qty,
     color1: state.color1,
     color2: state.qty === 2 ? state.color2 : null,
+    promoCode: state.promoCode || '',
     lang: state.lang,
     website: $('#website').value,
+    tracking: { ...attribution, timeOnPageSec },
   };
 
   state.submitting = true;
@@ -587,7 +841,7 @@ form.addEventListener('submit', async (e) => {
       formAlert.hidden = false;
       return;
     }
-    showSuccessView(data.orderId, payload);
+    showSuccessView(data.orderId, data.nextOrderCode, payload);
   } catch {
     formAlert.textContent = t('errNetwork');
     formAlert.hidden = false;
@@ -603,6 +857,9 @@ $('#new-order-btn').addEventListener('click', () => {
   state.qty = 1;
   state.deliveryType = 'stop_desk';
   state.wilayaCode = '';
+  state.promoCode = '';
+  promoInput.disabled = false;
+  promoFeedback.hidden = true;
   form.querySelectorAll('input, select').forEach((el) => {
     el.classList.remove('user-invalid-fallback', 'user-valid-fallback');
     dirtyState.delete(el);

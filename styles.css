@@ -144,9 +144,9 @@ button, .lang-btn, label.tile, .thumb-btn, .swatch-circle-btn {
 }
 
 .btn-header {
-  min-height: 36px;
-  padding-inline: 1rem;
-  font-size: 0.84rem;
+  min-height: 40px;
+  padding-inline: 1.05rem;
+  font-size: 0.875rem;
 }
 
 .btn-full {
@@ -275,7 +275,12 @@ button, .lang-btn, label.tile, .thumb-btn, .swatch-circle-btn {
 }
 
 .lang-btn {
-  padding: 0.25rem 0.1rem;
+  min-width: 34px;
+  min-height: 44px;
+  padding: 0 0.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: #767672;
@@ -284,13 +289,21 @@ button, .lang-btn, label.tile, .thumb-btn, .swatch-circle-btn {
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
-  border-block-end: 1.5px solid transparent;
-  transition: color 140ms ease, border-color 140ms ease;
+  position: relative;
+  transition: color 140ms ease;
 }
 
 .lang-btn[aria-pressed="true"] {
   color: var(--ink);
-  border-block-end-color: var(--ink);
+}
+
+.lang-btn[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 11px;
+  inset-inline: 4px;
+  height: 1.5px;
+  background: var(--ink);
 }
 
 /* ==========================================================================
@@ -417,7 +430,7 @@ html[dir="rtl"] .hero-title {
 
 .stage-frame {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 1 / 1;
   background: var(--bg-subtle);
   overflow: hidden;
 }
@@ -449,8 +462,8 @@ html[dir="rtl"] .hero-title {
   position: absolute;
   inset-block-start: 50%;
   transform: translateY(-50%);
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(10, 10, 10, 0.14);
   border-radius: 0;
   background: rgba(255, 255, 255, 0.88);
@@ -556,7 +569,11 @@ html[dir="rtl"] .stage-nav svg {
 
 /* Checkout Column (Pure #FFFFFF, no outer card box) */
 .checkout-col {
-  padding: 2rem 1rem 2.5rem;
+  padding: 1.75rem 1rem 2.5rem;
+}
+
+#order-form {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
 }
 
 .product-head {
@@ -703,32 +720,42 @@ html[dir="rtl"] .stage-nav svg {
   }
 }
 
-/* Circular Luxury Swatch Row */
+/* Circular Luxury Swatch Row (true 44x44px tap target, sleek 28px dot) */
 .swatch-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
+  gap: 0.25rem;
 }
 
 .swatch-circle-btn {
-  width: 34px;
-  height: 34px;
-  padding: 3px;
-  border: 1px solid transparent;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border: 0;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: border-color 140ms ease, transform 120ms ease;
+  position: relative;
+  transition: transform 120ms ease;
+}
+
+.swatch-circle-btn::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  transition: border-color 140ms ease;
 }
 
 .swatch-circle-btn:active {
   transform: scale(0.92);
 }
 
-.swatch-circle-btn[aria-pressed="true"] {
+.swatch-circle-btn[aria-pressed="true"]::after {
   border-color: var(--ink);
 }
 
@@ -877,11 +904,74 @@ select:focus {
   border-color: var(--line-strong);
 }
 
+/* Collapsible Promo Code */
+.promo-disclosure {
+  margin: 0.35rem 0 0.75rem;
+  border-block-start: 1px solid var(--line);
+}
+
+.promo-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding-block: 0.7rem;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.promo-summary::-webkit-details-marker {
+  display: none;
+}
+
+.promo-body {
+  padding-block-end: 0.75rem;
+}
+
+.promo-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.promo-row input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.promo-btn {
+  padding-inline: 1rem;
+  min-height: 48px;
+}
+
+.promo-feedback {
+  margin: 0.45rem 0 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.promo-feedback.is-valid {
+  color: var(--success);
+}
+
+.promo-feedback.is-error {
+  color: var(--error);
+}
+
 /* Receipt Breakdown */
 .receipt {
-  margin: 1.5rem 0 1.15rem;
+  margin: 0.5rem 0 1.15rem;
   padding-block: 0.85rem;
   border-block: 1px solid var(--line);
+}
+
+.receipt-discount {
+  color: var(--success);
+  font-weight: 500;
 }
 
 .receipt-row {
@@ -951,9 +1041,57 @@ select:focus {
   display: grid;
   gap: 0.35rem;
   padding-block: 0.85rem;
-  margin-block-end: 1.25rem;
+  margin-block-end: 1rem;
   border-block: 1px solid var(--line);
   font-size: 0.9rem;
+}
+
+.reward-box {
+  margin-block-end: 1.1rem;
+  padding: 1rem;
+  border: 1px solid var(--ink);
+  background: var(--bg-subtle);
+}
+
+.reward-title {
+  margin: 0 0 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.reward-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.reward-code {
+  font-family: var(--font-latin);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+}
+
+.reward-copy-btn {
+  min-height: 40px;
+  padding-inline: 0.9rem;
+  font-size: 0.82rem;
+}
+
+.reward-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+}
+
+.success-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-block-end: 1.1rem;
 }
 
 /* Native Details Accordion */
@@ -1119,6 +1257,29 @@ select:focus {
   font-size: 0.84rem;
 }
 
+.footer-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.footer-link {
+  color: var(--ink-secondary);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 500;
+  transition: color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
 .footer-right {
   display: flex;
   align-items: center;
@@ -1181,7 +1342,7 @@ select:focus {
 }
 
 .mobile-bar-btn {
-  min-height: 42px;
+  min-height: 44px;
   padding-inline: 1.25rem;
   font-size: 0.875rem;
 }
@@ -1356,6 +1517,9 @@ select:focus {
   .gallery-col {
     border-inline-end: 1px solid var(--line);
     padding-block-end: 2.5rem;
+  }
+  .stage-frame {
+    aspect-ratio: 4 / 5;
   }
   .stage-caption {
     padding-inline: 1.25rem;

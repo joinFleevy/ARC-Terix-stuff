@@ -4,13 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#FFFFFF">
-  <meta name="description" content="Z1 — Arc'teryx Bird Head Toque. بوني جاكار شتوي بـ 6 ألوان. التوصيل لـ 58 ولاية عبر World Express والدفع عند الاستلام.">
+  <meta name="description" content="Z1 — Arc'teryx Bird Head Toque. بوني جاكار شتوي بـ 6 ألوان — 2 800 دج (أو قطعتان بـ 5 200 دج). توصيل لـ 58 ولاية عبر World Express والدفع عند الاستلام.">
+  <meta property="og:type" content="product">
+  <meta property="og:site_name" content="Z1">
+  <meta property="og:title" content="Z1 — Arc'teryx Bird Head Toque | 2 800 DA">
+  <meta property="og:description" content="6 coloris en stock · 2 800 DA la pièce / 5 200 DA les 2 · Livraison 58 wilayas (World Express) · Paiement à la livraison + code -10% offert.">
+  <meta property="og:image" content="assets/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Z1 — Arc'teryx Bird Head Toque | 2 800 DA">
+  <meta name="twitter:description" content="6 coloris · 2 800 DA / 5 200 DA les 2 · 58 wilayas COD.">
+  <meta name="twitter:image" content="assets/images/og-cover.jpg">
   <title>Z1 — Arc'teryx Bird Head Toque</title>
   <link rel="icon" type="image/png" href="assets/images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" type="image/webp" href="assets/images/hero-gorpcore.webp" imagesrcset="assets/images/hero-gorpcore-sm.webp 760w, assets/images/hero-gorpcore.webp 1400w" imagesizes="(min-width: 960px) 58vw, 100vw">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/images/hero-gorpcore-sm.webp 800w, assets/images/hero-gorpcore.webp 1400w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -35,7 +47,7 @@
           <span class="lang-sep" aria-hidden="true">/</span>
           <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
         </div>
-        <a href="#order-section" class="btn btn-primary btn-header" data-i18n="navOrder">اطلب</a>
+        <a href="#order-form" class="btn btn-primary btn-header" data-i18n="navOrder">اطلب</a>
       </div>
     </div>
   </header>
@@ -45,12 +57,12 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-media">
         <picture>
-          <source type="image/webp" srcset="assets/images/hero-gorpcore-sm.webp 760w, assets/images/hero-gorpcore.webp 1400w" sizes="(min-width: 960px) 58vw, 100vw">
+          <source type="image/webp" srcset="assets/images/hero-gorpcore-sm.webp 800w, assets/images/hero-gorpcore.webp 1400w" sizes="(min-width: 960px) 58vw, 100vw">
           <img
             src="assets/images/hero-gorpcore.jpg"
             alt="Arc'teryx Bird Head Toque"
-            width="1400"
-            height="1867"
+            width="800"
+            height="800"
             fetchpriority="high"
             class="hero-img"
           >
@@ -63,9 +75,9 @@
           <p class="hero-lead" data-i18n="heroLead">بوني جاكار شتوي بـ 6 ألوان. التوصيل لـ 58 ولاية والدفع عند الاستلام.</p>
 
           <p class="hero-price">
-            <strong class="num" id="hero-price-single">2&nbsp;900&nbsp;دج</strong>
+            <strong class="num" id="hero-price-single">2&nbsp;800&nbsp;دج</strong>
             <span class="hero-price-sep" aria-hidden="true">·</span>
-            <span class="hero-price-duo" data-i18n="heroDuoInline">الزوج 5 400 دج</span>
+            <span class="hero-price-duo" data-i18n="heroDuoInline">الزوج 5&nbsp;200&nbsp;دج</span>
           </p>
 
           <div class="hero-actions">
@@ -90,6 +102,7 @@
                 width="864"
                 height="1151"
                 loading="lazy"
+                fetchpriority="low"
                 class="stage-img"
               >
               <button type="button" class="stage-nav stage-prev" id="stage-prev" aria-label="Previous colorway">
@@ -109,10 +122,10 @@
             </figcaption>
           </figure>
 
-          <!-- Clean 6-Thumbnail Strip (no rounded borders, no truncated text) -->
+          <!-- Clean 6-Thumbnail Strip -->
           <div class="thumb-strip" id="thumb-strip" role="group" aria-label="Colorway gallery"></div>
 
-          <!-- 2-Up Macro Detail Diptych -->
+          <!-- 2-Up Macro Detail Diptych (Desktop) -->
           <div class="detail-diptych">
             <img src="assets/images/detail-knit.webp" alt="Jacquard knit close-up" width="864" height="1151" loading="lazy" class="detail-img">
             <img src="assets/images/lineup-flat.webp" alt="All 6 colorways laid flat" width="864" height="1151" loading="lazy" class="detail-img">
@@ -124,7 +137,7 @@
           <div class="checkout-sticky">
             <div class="product-head">
               <h2 id="product-title" class="product-title">Arc'teryx Bird Head Toque</h2>
-              <span class="product-price num" id="header-live-price">2&nbsp;900&nbsp;دج</span>
+              <span class="product-price num" id="header-live-price">2&nbsp;800&nbsp;دج</span>
             </div>
 
             <form id="order-form" action="/api/order" method="POST" novalidate aria-labelledby="product-title">
@@ -143,7 +156,7 @@
                     <span class="tile-body">
                       <span class="tile-top">
                         <span class="tile-title" data-i18n="pack1Title">قطعة واحدة</span>
-                        <span class="tile-price num" id="pack1-price">2&nbsp;900&nbsp;دج</span>
+                        <span class="tile-price num" id="pack1-price">2&nbsp;800&nbsp;دج</span>
                       </span>
                     </span>
                   </label>
@@ -153,9 +166,9 @@
                     <span class="tile-body">
                       <span class="tile-top">
                         <span class="tile-title" data-i18n="pack2Title">قطعتان</span>
-                        <span class="tile-price num" id="pack2-price">5&nbsp;400&nbsp;دج</span>
+                        <span class="tile-price num" id="pack2-price">5&nbsp;200&nbsp;دج</span>
                       </span>
-                      <span class="tile-sub" data-i18n="pack2Sub">توفير 400 دج</span>
+                      <span class="tile-sub" data-i18n="pack2Sub">توفير 400 دج · توصيل واحد</span>
                     </span>
                   </label>
                 </div>
@@ -252,7 +265,7 @@
                     <span class="tile-body">
                       <span class="tile-top">
                         <span class="tile-title" data-i18n="deskTitle">مكتب التوصيل</span>
-                        <span class="tile-price num" id="rate-desk">—</span>
+                        <span class="tile-price num" id="rate-desk">ابتداءً من 400 دج</span>
                       </span>
                       <span class="tile-sub num" id="delay-desk">World Express</span>
                     </span>
@@ -263,7 +276,7 @@
                     <span class="tile-body">
                       <span class="tile-top">
                         <span class="tile-title" data-i18n="homeTitle">توصيل للمنزل</span>
-                        <span class="tile-price num" id="rate-home">—</span>
+                        <span class="tile-price num" id="rate-home">ابتداءً من 500 دج</span>
                       </span>
                       <span class="tile-sub num" id="delay-home">World Express</span>
                     </span>
@@ -291,11 +304,38 @@
                 <div id="address-error" class="error-msg" data-i18n="addressError">أدخل البلدية والعنوان للتوصيل للمنزل.</div>
               </div>
 
+              <!-- Collapsible Promo Code (stays hidden by default so cold traffic doesn't bounce) -->
+              <details class="promo-disclosure" id="promo-disclosure">
+                <summary class="promo-summary" data-i18n="promoToggle">عندك كود تخفيض؟</summary>
+                <div class="promo-body">
+                  <div class="promo-row">
+                    <input
+                      type="text"
+                      id="promo-input"
+                      name="promoCodeInput"
+                      dir="ltr"
+                      autocapitalize="characters"
+                      autocorrect="off"
+                      spellcheck="false"
+                      data-i18n-placeholder="promoPlaceholder"
+                      placeholder="Z1-10-XXXX"
+                      aria-label="Promo code"
+                    >
+                    <button type="button" id="promo-apply-btn" class="btn btn-outline promo-btn" data-i18n="promoApply">تطبيق</button>
+                  </div>
+                  <p class="promo-feedback" id="promo-feedback" aria-live="polite" hidden></p>
+                </div>
+              </details>
+
               <!-- Minimal Receipt Summary -->
               <div class="receipt" aria-live="polite">
                 <div class="receipt-row">
                   <span data-i18n="sumSubtotal">المنتج</span>
-                  <span class="num" id="sum-subtotal">2&nbsp;900&nbsp;دج</span>
+                  <span class="num" id="sum-subtotal">2&nbsp;800&nbsp;دج</span>
+                </div>
+                <div class="receipt-row receipt-discount" id="sum-discount-row" hidden>
+                  <span id="sum-discount-label">كود التخفيض (-10%)</span>
+                  <span class="num" id="sum-discount">-280&nbsp;دج</span>
                 </div>
                 <div class="receipt-row">
                   <span data-i18n="sumShipping">التوصيل</span>
@@ -303,22 +343,22 @@
                 </div>
                 <div class="receipt-row receipt-total">
                   <span data-i18n="sumTotal">الإجمالي عند الاستلام</span>
-                  <span class="num" id="sum-total">2&nbsp;900&nbsp;دج</span>
+                  <span class="num" id="sum-total">2&nbsp;800&nbsp;دج</span>
                 </div>
               </div>
 
               <div class="form-alert" id="form-alert" role="alert" hidden></div>
 
               <button type="submit" class="btn btn-primary btn-submit" id="submit-btn">
-                <span id="submit-btn-text">تأكيد الطلب — 2&nbsp;900&nbsp;دج</span>
+                <span id="submit-btn-text">تأكيد الطلب — 2&nbsp;800&nbsp;دج</span>
               </button>
 
               <p class="reassurance" data-i18n="formTrustNote">
-                الدفع عند الاستلام بعد فتح الطرد · توصيل World Express في علبة محمية
+                الدفع عند الاستلام بعد فتح الطرد · كود خصم 10% على طلبيتك الجاية
               </p>
             </form>
 
-            <!-- Minimal Order Confirmation -->
+            <!-- Minimal Order Confirmation + 10% Next-Order Loyalty Reward -->
             <div class="order-success" id="order-success" hidden tabindex="-1">
               <div class="success-head">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -328,7 +368,24 @@
               </div>
               <h3 class="success-title" data-i18n="successTitle">تم تسجيل طلبك</h3>
               <p class="success-desc" data-i18n="successDesc">سنتصل بك لتأكيد الطلب قبل الإرسال.</p>
+
+              <!-- 10% Next-Order Reward Box -->
+              <div class="reward-box" id="reward-box">
+                <p class="reward-title" data-i18n="rewardTitle">هديتك: خصم 10% على طلبيتك الجاية من Z1</p>
+                <div class="reward-code-row">
+                  <code class="reward-code num" id="reward-code">Z1-10-XXXX</code>
+                  <button type="button" class="btn btn-outline reward-copy-btn" id="reward-copy-btn" data-i18n="copyCode">نسخ الكود</button>
+                </div>
+                <p class="reward-note" data-i18n="rewardNote">احتفظ بالكود ولا صوّرو باش تستعملو في أي طلبية جاية.</p>
+              </div>
+
               <div class="success-summary" id="success-summary"></div>
+
+              <div class="success-links">
+                <a href="https://wa.me/213663097369" target="_blank" rel="noopener noreferrer" class="text-link">WhatsApp · 0663 09 73 69</a>
+                <a href="https://www.instagram.com/zstore.arc" target="_blank" rel="noopener noreferrer" class="text-link">Instagram · @zstore.arc</a>
+              </div>
+
               <button type="button" class="btn btn-outline btn-full" id="new-order-btn" data-i18n="newOrderBtn">طلبية جديدة</button>
             </div>
 
@@ -394,6 +451,12 @@
         <span class="footer-sep" aria-hidden="true">·</span>
         <span class="footer-note" data-i18n="footerShipping">World Express · 58 ولاية</span>
       </div>
+
+      <div class="footer-contact">
+        <a href="https://wa.me/213663097369" target="_blank" rel="noopener noreferrer" class="footer-link num">WhatsApp · 0663 09 73 69</a>
+        <a href="https://www.instagram.com/zstore.arc" target="_blank" rel="noopener noreferrer" class="footer-link">Instagram · @zstore.arc</a>
+      </div>
+
       <div class="footer-right">
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true">AR</button>
@@ -411,10 +474,10 @@
       <img src="assets/images/col-orca-thumb.webp" alt="" width="36" height="45" id="sticky-thumb" class="mobile-bar-thumb">
       <div class="mobile-bar-text">
         <div class="mobile-bar-color" id="sticky-color">أسود / أبيض</div>
-        <div class="mobile-bar-price num" id="sticky-price">2&nbsp;900&nbsp;دج</div>
+        <div class="mobile-bar-price num" id="sticky-price">2&nbsp;800&nbsp;دج</div>
       </div>
     </div>
-    <a href="#order-section" class="btn btn-primary mobile-bar-btn" data-i18n="navOrder">اطلب</a>
+    <a href="#order-form" class="btn btn-primary mobile-bar-btn" data-i18n="navOrder">اطلب</a>
   </div>
 
   <!-- Native Accessible Lightbox -->

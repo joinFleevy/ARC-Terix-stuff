@@ -1,6 +1,34 @@
-export const PRICE_1 = 2900;
-export const PRICE_2 = 5400;
+export const PRICE_1 = 2800;
+export const PRICE_2 = 5200;
 export const PACK_2_SAVINGS = PRICE_1 * 2 - PRICE_2; // 400 DA
+export const PROMO_DISCOUNT_RATE = 0.1; // 10% off product subtotal (not shipping)
+export const VALID_STATIC_PROMOS = ['Z1VIP10', 'Z1NEXT10', 'ARC10'];
+
+export function normalizePromoCode(raw) {
+  return String(raw ?? '').trim().toUpperCase();
+}
+
+export function isValidPromoCode(raw, extraCodes = []) {
+  const code = normalizePromoCode(raw);
+  if (!code) return false;
+  if (VALID_STATIC_PROMOS.includes(code)) return true;
+  if (
+    Array.isArray(extraCodes) &&
+    extraCodes.some((c) => normalizePromoCode(c) === code)
+  ) {
+    return true;
+  }
+  return /^Z1-10-[A-Z0-9]{4}$/.test(code);
+}
+
+export function generateNextOrderCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let suffix = '';
+  for (let i = 0; i < 4; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `Z1-10-${suffix}`;
+}
 
 export const COLORS = [
   {
@@ -160,9 +188,13 @@ export function getWilayaByCode(code) {
   return WILAYAS.find((w) => w.code === num) || null;
 }
 
-export function computeOrderTotal(qty, wilaya, deliveryType) {
+export function computeOrderTotal(qty, wilaya, deliveryType, promoCode = '', extraCodes = []) {
   const normalizedQty = Number(qty) === 2 ? 2 : 1;
   const subtotal = normalizedQty === 2 ? PRICE_2 : PRICE_1;
+  const cleanCode = normalizePromoCode(promoCode);
+  const promoApplied = cleanCode && isValidPromoCode(cleanCode, extraCodes) ? cleanCode : null;
+  const discount = promoApplied ? Math.round(subtotal * PROMO_DISCOUNT_RATE) : 0;
+  const discountedSubtotal = subtotal - discount;
   const shipping = wilaya
     ? deliveryType === 'domicile'
       ? wilaya.domicile
@@ -171,8 +203,11 @@ export function computeOrderTotal(qty, wilaya, deliveryType) {
   return {
     qty: normalizedQty,
     subtotal,
+    promoCode: promoApplied,
+    discount,
+    discountedSubtotal,
     shipping,
-    total: subtotal + shipping,
+    total: discountedSubtotal + shipping,
     delay: wilaya ? wilaya.delay : null,
   };
 }
