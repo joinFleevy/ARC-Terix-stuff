@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleOrderSubmission } from './lib/telegram-order.js';
+import { handleVisitBeacon } from './lib/telegram-visit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4173);
@@ -68,6 +69,33 @@ function readJsonBody(req, maxBytes = 64 * 1024) {
 const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
   const pathname = decodeURIComponent(urlObj.pathname);
+
+  if (pathname === '/api/visit') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'POST' });
+      res.end();
+      return;
+    }
+    try {
+      const payload = await readJsonBody(req);
+      const ua = req.headers['user-agent'] || '';
+      const result = await handleVisitBeacon(payload, process.env, ua);
+      if (result.status === 204) {
+        res.writeHead(204, { 'Cache-Control': 'no-store' });
+        res.end();
+        return;
+      }
+      res.writeHead(result.status, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(JSON.stringify(result.body));
+    } catch {
+      res.writeHead(204, { 'Cache-Control': 'no-store' });
+      res.end();
+    }
+    return;
+  }
 
   if (pathname === '/api/order') {
     if (req.method !== 'POST') {

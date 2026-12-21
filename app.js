@@ -49,7 +49,9 @@ const I18N = {
     addressLabelRequired: 'البلدية والعنوان',
     addressPlaceholder: 'البلدية، الحي...',
     addressError: 'أدخل البلدية والعنوان للتوصيل للمنزل.',
-    promoToggle: 'عندك كود تخفيض؟',
+    promoToggle: 'عندك كوبون تخفيض 10%؟',
+    couponTitle: 'كوبون خصم 10% هدية مع كل طلبية',
+    couponSub: 'تستعملو في طلبيتك الجاية من Z1',
     promoPlaceholder: 'Z1-10-XXXX',
     promoApply: 'تطبيق',
     promoRemove: 'إزالة',
@@ -114,7 +116,9 @@ const I18N = {
     addressLabelRequired: 'Commune et adresse',
     addressPlaceholder: 'Commune, quartier...',
     addressError: 'Précisez la commune et l’adresse pour la livraison à domicile.',
-    promoToggle: 'Vous avez un code promo ?',
+    promoToggle: 'Vous avez un coupon -10% ?',
+    couponTitle: 'Coupon -10% offert avec chaque commande',
+    couponSub: 'Valable sur votre prochain achat Z1',
     promoPlaceholder: 'Z1-10-XXXX',
     promoApply: 'Appliquer',
     promoRemove: 'Retirer',
@@ -152,6 +156,24 @@ const I18N = {
    ========================================================================== */
 const pageEnteredAt = Date.now();
 let initiatedCheckout = false;
+let orderCompleted = false;
+let visitSent = false;
+let maxScrollPct = 0;
+let furthestStep = 'hero';
+
+function bumpStep(step) {
+  const rank = { hero: 0, gallery: 1, form: 2 };
+  if ((rank[step] ?? 0) > (rank[furthestStep] ?? 0)) {
+    furthestStep = step;
+  }
+}
+
+function updateScrollDepth() {
+  const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / docH) * 100)));
+  if (pct > maxScrollPct) maxScrollPct = pct;
+}
+window.addEventListener('scroll', updateScrollDepth, { passive: true });
 
 function detectAttribution() {
   const cached = (() => {
@@ -219,7 +241,17 @@ function trackEvent(eventName, params = {}) {
 }
 
 function loadOptionalAnalytics() {
-  const { ga4MeasurementId, metaPixelId, tiktokPixelId, cloudflareAnalyticsToken } = STORE_CONFIG;
+  const { clarityProjectId, ga4MeasurementId, metaPixelId, tiktokPixelId, cloudflareAnalyticsToken } = STORE_CONFIG;
+
+  if (clarityProjectId) {
+    /* eslint-disable */
+    (function (c, l, a, r, i, t, y) {
+      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
+      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+    })(window, document, 'clarity', 'script', clarityProjectId);
+    /* eslint-enable */
+  }
 
   if (cloudflareAnalyticsToken) {
     const cf = document.createElement('script');
@@ -552,6 +584,7 @@ form.addEventListener(
   (e) => {
     if (!initiatedCheckout && e.target.matches('input, select') && e.target.name !== 'website') {
       initiatedCheckout = true;
+      bumpStep('form');
       trackEvent('InitiateCheckout', { currency: 'DZD', value: state.qty === 2 ? PRICE_2 : PRICE_1 });
     }
   },
@@ -667,6 +700,7 @@ $$('.lang-btn').forEach((btn) => {
 thumbStrip.addEventListener('click', (e) => {
   const btn = e.target.closest('.thumb-btn');
   if (!btn || btn.dataset.color === state.previewColor) return;
+  bumpStep('gallery');
   withViewTransition(() => {
     state.previewColor = btn.dataset.color;
     state.color1 = btn.dataset.color;
@@ -766,6 +800,7 @@ function showSuccessView(orderId, nextOrderCode, payload) {
 
   form.hidden = true;
   orderSuccess.hidden = false;
+  orderCompleted = true;
   orderSuccess.focus();
 
   trackEvent('Purchase', {
@@ -966,11 +1001,57 @@ if ('IntersectionObserver' in window && heroSection && orderSection && stickyBar
   new IntersectionObserver(
     (entries) => {
       orderVisible = entries[0].isIntersecting;
+      if (orderVisible) bumpStep('gallery');
       syncSticky();
     },
     { threshold: 0.08 }
   ).observe(orderSection);
 }
+
+/* ==========================================================================
+   Silent Visitor Tracking Beacon -> /api/visit (Telegram Bot)
+   ========================================================================== */
+function sendVisitBeacon() {
+  if (visitSent || orderCompleted) return;
+  const timeOnPageSec = Math.max(0, Math.round((Date.now() - pageEnteredAt) / 1000));
+  if (timeOnPageSec < 3) return;
+  visitSent = true;
+  updateScrollDepth();
+
+  const currentColor = getColorById(state.previewColor);
+  const payload = {
+    source: attribution.source,
+    utmCampaign: attribution.utmCampaign,
+    timeOnPageSec,
+    maxScrollPct,
+    furthestStep,
+    colorViewed: currentColor ? currentColor.shortFr : '',
+    device: attribution.device,
+    lang: state.lang,
+    ordered: orderCompleted,
+  };
+
+  try {
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/visit', blob);
+    } else {
+      fetch('/api/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        keepalive: true,
+      }).catch(() => {});
+    }
+  } catch {
+    // Ignore unload beacon failures
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') sendVisitBeacon();
+});
+window.addEventListener('pagehide', sendVisitBeacon);
 
 /* ==========================================================================
    Boot

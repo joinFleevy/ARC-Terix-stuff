@@ -14,16 +14,19 @@ Bilingual (**Arabic / Darja RTL** + **French LTR**) minimal editorial storefront
 - **Instagram:** `@zstore.arc` (`https://www.instagram.com/zstore.arc`)
 
 ## Visitor Tracking & Analytics
-Every order sent to Telegram automatically includes first-touch **Source** (Instagram, TikTok, Facebook, WhatsApp, Google, UTM, or Direct), **Time on page**, and **Device** (`Mobile` / `Desktop`).
+Every visitor who spends **≥ 3 seconds** (excluding bots and visitors who complete an order) triggers a **silent Telegram alert** via `/api/visit` showing **Device**, **Language**, **Source / UTM**, **Time on page**, **Scroll %**, and **Furthest step** (`Hero`, `Galerie`, `Formulaire commencé`). Orders via `/api/order` include the same attribution inside the order card.
 
-For **full site-wide visitor counts & engagement time** (free, zero speed impact):
-1. **Cloudflare Web Analytics** (free, privacy-friendly): enable it in your Cloudflare Pages dashboard (or paste the beacon token into `data/config.js`).
-2. **GA4 / Meta Pixel / TikTok Pixel:** paste your public ID into [data/config.js](data/config.js). Scripts load lazily after page load (`requestIdleCallback`) so they never slow down mobile LCP, and automatically fire `ViewContent`, `InitiateCheckout`, and `Purchase` (`value` in `DZD`).
+- Set `TELEGRAM_ANALYTICS_CHAT_ID` to route visitor alerts to a separate Telegram group (keeps your order chat clean).
+- Set `TELEGRAM_VISIT_ALERTS=false` to pause visitor alerts anytime.
+- For **visual heatmaps & session replays (free)**, paste your **Microsoft Clarity** project ID into `clarityProjectId` in [data/config.js](data/config.js) (loaded lazily after page load so LCP stays fast).
+- Optional **GA4 / Meta Pixel / TikTok Pixel / Cloudflare Web Analytics** IDs also live in [data/config.js](data/config.js).
 
 ## Telegram Setup
 Set these environment variables in your host (Cloudflare Pages / Vercel) or local `.env.local`:
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID` (one ID or multiple comma-separated IDs, e.g. `id1,id2`)
+- `TELEGRAM_ANALYTICS_CHAT_ID` *(optional)* — separate group/chat ID for silent visitor alerts
+- `TELEGRAM_VISIT_ALERTS` *(optional)* — `true` (default) or `false`
 - `PROMO_CODES` *(optional)* — extra comma-separated 10% promo codes
 
 ## Local Dev & Deploy

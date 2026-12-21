@@ -602,6 +602,51 @@ html[dir="rtl"] .stage-nav svg {
   white-space: nowrap;
 }
 
+/* Tasteful monochrome -10% next-order coupon label */
+.coupon-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  margin-block-end: 1.35rem;
+  border: 1px dashed var(--line-strong);
+  background: var(--bg-subtle);
+}
+
+.coupon-stamp {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.28rem 0.5rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-latin);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.coupon-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.coupon-copy strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.coupon-copy span {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
 .field-group {
   border: 0;
   margin: 0 0 1.35rem;

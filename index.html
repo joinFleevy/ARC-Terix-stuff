@@ -140,6 +140,14 @@
               <span class="product-price num" id="header-live-price">2&nbsp;800&nbsp;دج</span>
             </div>
 
+            <div class="coupon-strip" aria-label="10% next-order coupon">
+              <span class="coupon-stamp num">-10%</span>
+              <span class="coupon-copy">
+                <strong data-i18n="couponTitle">كوبون خصم 10% هدية مع كل طلبية</strong>
+                <span data-i18n="couponSub">تستعملو في طلبيتك الجاية من Z1</span>
+              </span>
+            </div>
+
             <form id="order-form" action="/api/order" method="POST" novalidate aria-labelledby="product-title">
               <!-- Honeypot -->
               <div class="visually-hidden" aria-hidden="true">
@@ -306,7 +314,7 @@
 
               <!-- Collapsible Promo Code (stays hidden by default so cold traffic doesn't bounce) -->
               <details class="promo-disclosure" id="promo-disclosure">
-                <summary class="promo-summary" data-i18n="promoToggle">عندك كود تخفيض؟</summary>
+                <summary class="promo-summary" data-i18n="promoToggle">عندك كوبون تخفيض 10%؟</summary>
                 <div class="promo-body">
                   <div class="promo-row">
                     <input
