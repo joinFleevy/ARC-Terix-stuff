@@ -60,11 +60,11 @@ img {
   height: auto;
 }
 
-button, a, label.tile, .thumb-btn, .swatch-circle-btn {
+button, a, label.tile, .swatch-circle-btn, .color-preview-btn {
   touch-action: manipulation;
 }
 
-button, .lang-btn, label.tile, .thumb-btn, .swatch-circle-btn {
+button, .lang-btn, label.tile, .swatch-circle-btn, .color-preview-btn {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -511,46 +511,6 @@ html[dir="rtl"] .stage-nav svg {
   color: var(--ink-secondary);
 }
 
-/* Borderless 6-Thumbnail Strip */
-.thumb-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  padding: 6px 1rem 0;
-}
-
-.thumb-btn {
-  padding: 0;
-  border: 0;
-  border-block-end: 2px solid transparent;
-  background: var(--bg-subtle);
-  cursor: pointer;
-  overflow: hidden;
-  transition: border-color 140ms ease, opacity 140ms ease;
-}
-
-.thumb-btn img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  outline: 1px solid oklch(0 0 0 / 0.08);
-  outline-offset: -1px;
-}
-
-.thumb-btn[aria-pressed="true"] {
-  border-block-end-color: var(--ink);
-}
-
-.thumb-btn[aria-pressed="false"] {
-  opacity: 0.7;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .thumb-btn[aria-pressed="false"]:hover {
-    opacity: 1;
-  }
-}
-
 /* 2-Up Macro Detail Diptych (desktop inside gallery col, hidden on mobile to keep checkout high) */
 .detail-diptych {
   display: none;
@@ -763,6 +723,78 @@ html[dir="rtl"] .stage-nav svg {
   .tile:hover .tile-body {
     border-color: #9A9A95;
   }
+}
+
+/* Inline Live Color Preview Panel (Color 1 & Color 2) */
+.color-picker-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+}
+
+.color-preview-btn {
+  position: relative;
+  flex-shrink: 0;
+  width: 78px;
+  height: 98px;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--bg);
+  overflow: hidden;
+  cursor: zoom-in;
+}
+
+.color-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.color-preview-zoom {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 4px;
+  width: 22px;
+  height: 22px;
+  background: rgba(10, 10, 10, 0.78);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.color-picker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.color-picker-panel .swatch-row {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 0.15rem 0.45rem;
+  justify-content: start;
+}
+
+@media (min-width: 480px) {
+  .color-picker-panel .swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+
+.color-preview-hint {
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
 }
 
 /* Circular Luxury Swatch Row (true 44x44px tap target, sleek 28px dot) */
@@ -1538,9 +1570,6 @@ html[dir="rtl"] .look-nav-btn svg {
    Responsive Breakpoints
    ========================================================================== */
 @media (min-width: 480px) {
-  .thumb-strip {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
   .btn-block-hero {
     width: auto;
     min-width: 220px;
@@ -1600,11 +1629,6 @@ html[dir="rtl"] .look-nav-btn svg {
   .stage-caption {
     padding-inline: 1.25rem;
   }
-  .thumb-strip {
-    padding-inline: 1.25rem;
-    padding-block-start: 10px;
-    gap: 8px;
-  }
   .detail-diptych {
     display: grid;
     padding-inline: 1.25rem;
@@ -1628,12 +1652,18 @@ html[dir="rtl"] .look-nav-btn svg {
   }
   .lookbook-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
     overflow: visible;
     scroll-snap-type: none;
   }
   .look-item {
     flex: initial;
+    grid-column: span 2;
+  }
+  .look-item:nth-child(4),
+  .look-item:nth-child(5) {
+    grid-column: span 3;
+    aspect-ratio: 5 / 4;
   }
 }

@@ -1,8 +1,8 @@
 export const PRICE_1 = 2800;
 export const PRICE_2 = 5200;
 export const PACK_2_SAVINGS = PRICE_1 * 2 - PRICE_2; // 400 DA
-export const PROMO_DISCOUNT_RATE = 0.1; // 10% off product subtotal (not shipping)
-export const VALID_STATIC_PROMOS = ['Z1VIP10', 'Z1NEXT10', 'ARC10'];
+export const PROMO_DISCOUNT_RATE = 0.05; // 5% off product subtotal (not shipping)
+export const VALID_STATIC_PROMOS = ['Z1VIP5', 'Z1NEXT5', 'ARC5', 'Z1VIP10', 'Z1NEXT10', 'ARC10'];
 
 export function normalizePromoCode(raw) {
   return String(raw ?? '').trim().toUpperCase();
@@ -18,7 +18,7 @@ export function isValidPromoCode(raw, extraCodes = []) {
   ) {
     return true;
   }
-  return /^Z1-10-[A-Z0-9]{4}$/.test(code);
+  return /^Z1-(?:5|10)-[A-Z0-9]{4}$/.test(code);
 }
 
 export function generateNextOrderCode() {
@@ -27,7 +27,7 @@ export function generateNextOrderCode() {
   for (let i = 0; i < 4; i++) {
     suffix += chars[Math.floor(Math.random() * chars.length)];
   }
-  return `Z1-10-${suffix}`;
+  return `Z1-5-${suffix}`;
 }
 
 export const COLORS = [

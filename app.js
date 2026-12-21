@@ -22,7 +22,7 @@ const I18N = {
     navOrder: 'اطلب',
     currency: 'دج',
     heroLead: 'بوني جاكار شتوي بـ 6 ألوان. التوصيل لـ 58 ولاية والدفع عند الاستلام.',
-    heroDuoInline: 'الزوج 5\u00A0200\u00A0دج',
+    heroDuoInline: 'قطعتين 5\u00A0200\u00A0دج',
     heroCta: 'اختر اللون واطلب',
     heroLookbook: 'شوف الصور',
     packLegend: 'الكمية',
@@ -32,6 +32,7 @@ const I18N = {
     color1Label: 'اللون',
     color1LabelFirst: 'اللون الأول',
     color2Label: 'اللون الثاني',
+    colorPreviewHint: 'اضغط على الصورة للتكبير',
     nameLabel: 'الاسم الكامل',
     namePlaceholder: 'أمين بن علي',
     nameError: 'اكتب الاسم الكامل (حرفين على الأقل).',
@@ -49,26 +50,26 @@ const I18N = {
     addressLabelRequired: 'البلدية والعنوان',
     addressPlaceholder: 'البلدية، الحي...',
     addressError: 'أدخل البلدية والعنوان للتوصيل للمنزل.',
-    promoLabel: 'كوبون التخفيض (10%)',
+    promoLabel: 'كوبون التخفيض (5%)',
     promoOptional: '(اختياري)',
-    couponTitle: 'كوبون خصم 10% هدية مع كل طلبية',
+    couponTitle: 'كوبون خصم 5% هدية مع كل طلبية',
     couponSub: 'تستعملو في طلبيتك الجاية من Z1',
-    promoPlaceholder: 'Z1-10-XXXX',
+    promoPlaceholder: 'Z1-5-XXXX',
     promoApply: 'تطبيق',
     promoRemove: 'إزالة',
-    promoApplied: 'تم تطبيق خصم 10% على سعر المنتج.',
+    promoApplied: 'تم تطبيق خصم 5% على سعر المنتج.',
     promoInvalid: 'هذا الكود غير صحيح. تأكد من الحروف وجرّب مجدداً.',
-    promoDiscountLabel: 'كوبون التخفيض (-10%)',
+    promoDiscountLabel: 'كوبون التخفيض (-5%)',
     sumSubtotal: 'المنتج',
     sumShipping: 'التوصيل',
     sumSelectWilaya: 'اختر الولاية',
     sumTotal: 'الإجمالي عند الاستلام',
     submitLabelPrefix: 'تأكيد الطلب —',
     submitting: 'جاري الإرسال...',
-    formTrustNote: 'الدفع عند الاستلام بعد فتح الطرد · كود خصم 10% على طلبيتك الجاية',
+    formTrustNote: 'الدفع عند الاستلام بعد فتح الطرد · كود خصم 5% على طلبيتك الجاية',
     successTitle: 'تم تسجيل طلبك',
     successDesc: 'سنتصل بك لتأكيد الطلب قبل الإرسال.',
-    rewardTitle: 'هديتك: خصم 10% على طلبيتك الجاية من Z1',
+    rewardTitle: 'هديتك: خصم 5% على طلبيتك الجاية من Z1',
     copyCode: 'نسخ الكود',
     copiedCode: 'تم النسخ',
     rewardNote: 'احتفظ بالكود ولا صوّرو باش تستعملو في أي طلبية جاية.',
@@ -100,6 +101,7 @@ const I18N = {
     color1Label: 'Coloris',
     color1LabelFirst: 'Coloris 1',
     color2Label: 'Coloris 2',
+    colorPreviewHint: 'Touchez l’aperçu pour agrandir',
     nameLabel: 'Nom complet',
     namePlaceholder: 'Amine Benali',
     nameError: 'Entrez votre nom complet (au moins 2 caractères).',
@@ -117,26 +119,26 @@ const I18N = {
     addressLabelRequired: 'Commune et adresse',
     addressPlaceholder: 'Commune, quartier...',
     addressError: 'Précisez la commune et l’adresse pour la livraison à domicile.',
-    promoLabel: 'Code coupon (-10%)',
+    promoLabel: 'Code coupon (-5%)',
     promoOptional: '(optionnel)',
-    couponTitle: 'Coupon -10% offert avec chaque commande',
+    couponTitle: 'Coupon -5% offert avec chaque commande',
     couponSub: 'Valable sur votre prochain achat Z1',
-    promoPlaceholder: 'Z1-10-XXXX',
+    promoPlaceholder: 'Z1-5-XXXX',
     promoApply: 'Appliquer',
     promoRemove: 'Retirer',
-    promoApplied: 'Réduction de 10% appliquée sur le produit.',
+    promoApplied: 'Réduction de 5% appliquée sur le produit.',
     promoInvalid: 'Code promo invalide. Vérifiez et réessayez.',
-    promoDiscountLabel: 'Coupon (-10%)',
+    promoDiscountLabel: 'Coupon (-5%)',
     sumSubtotal: 'Sous-total',
     sumShipping: 'Livraison',
     sumSelectWilaya: 'Choisir wilaya',
     sumTotal: 'Total à payer',
     submitLabelPrefix: 'Confirmer —',
     submitting: 'Envoi...',
-    formTrustNote: 'Paiement à la livraison après vérification · Code -10% offert pour la prochaine commande',
+    formTrustNote: 'Paiement à la livraison après vérification · Code -5% offert pour la prochaine commande',
     successTitle: 'Commande enregistrée',
     successDesc: 'Nous vous appelons rapidement pour confirmer l’expédition.',
-    rewardTitle: 'Cadeau : -10% sur votre prochaine commande Z1',
+    rewardTitle: 'Cadeau : -5% sur votre prochaine commande Z1',
     copyCode: 'Copier le code',
     copiedCode: 'Copié',
     rewardNote: 'Gardez ce code ou faites une capture pour votre prochain achat.',
@@ -329,7 +331,10 @@ const color2Group = $('#color2-group');
 const color1Legend = $('#color1-legend');
 const color1SelectedText = $('#color1-selected-text');
 const color2SelectedText = $('#color2-selected-text');
-const thumbStrip = $('#thumb-strip');
+const color1PreviewBtn = $('#color1-preview-btn');
+const color1PreviewImg = $('#color1-preview-img');
+const color2PreviewBtn = $('#color2-preview-btn');
+const color2PreviewImg = $('#color2-preview-img');
 const color1Swatches = $('#color1-swatches');
 const color2Swatches = $('#color2-swatches');
 const stageImg = $('#stage-img');
@@ -367,16 +372,6 @@ const rewardCopyBtn = $('#reward-copy-btn');
 const swatchGradient = (c) =>
   `linear-gradient(135deg, ${c.swatchPrimary} 50%, ${c.swatchAccent} 50%)`;
 
-function renderThumbStrip() {
-  thumbStrip.innerHTML = COLORS.map(
-    (c) => `
-      <button type="button" class="thumb-btn" data-color="${c.id}" aria-label="${colorLabel(c)}" aria-pressed="${state.previewColor === c.id}">
-        <img src="${c.thumb}" alt="${colorLabel(c)}" width="320" height="426" loading="lazy">
-      </button>
-    `
-  ).join('');
-}
-
 function renderSwatchRow(container, selectedId) {
   container.innerHTML = COLORS.map(
     (c) => `
@@ -406,15 +401,11 @@ function updateStage() {
   const idx = Math.max(0, COLORS.findIndex((c) => c.id === state.previewColor));
   const c = COLORS[idx];
   stageImg.src = c.img;
-  stageImg.alt = `Arc'teryx Bird Head Toque — ${colorLabel(c)}`;
+  stageImg.alt = `ARC'TERYX BEANIES — ${colorLabel(c)}`;
   stageImg.width = c.w;
   stageImg.height = c.h;
   stageName.textContent = colorLabel(c);
   stageCounter.textContent = `${idx + 1} / ${COLORS.length}`;
-
-  $$('#thumb-strip .thumb-btn').forEach((btn) => {
-    btn.setAttribute('aria-pressed', String(btn.dataset.color === c.id));
-  });
 }
 
 function updateOrderPricing() {
@@ -428,6 +419,10 @@ function updateOrderPricing() {
   const c2 = getColorById(state.color2) || COLORS[1];
   color1SelectedText.textContent = colorLabel(c1);
   color2SelectedText.textContent = colorLabel(c2);
+  color1PreviewImg.src = c1.thumb;
+  color1PreviewImg.alt = colorLabel(c1);
+  color2PreviewImg.src = c2.thumb;
+  color2PreviewImg.alt = colorLabel(c2);
 
   $$('#color1-swatches .swatch-circle-btn').forEach((btn) => {
     btn.setAttribute('aria-pressed', String(btn.dataset.color === state.color1));
@@ -511,7 +506,6 @@ function applyLanguage(lang) {
     if (I18N[state.lang][key]) el.placeholder = I18N[state.lang][key];
   });
 
-  renderThumbStrip();
   renderSwatchRow(color1Swatches, state.color1);
   renderSwatchRow(color2Swatches, state.color2);
   renderWilayaOptions();
@@ -684,23 +678,13 @@ function withViewTransition(fn) {
     fn();
     return;
   }
-  document.startViewTransition(fn);
+  const vt = document.startViewTransition(fn);
+  vt?.ready?.catch(() => {});
+  vt?.finished?.catch(() => {});
 }
 
 $$('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
-});
-
-thumbStrip.addEventListener('click', (e) => {
-  const btn = e.target.closest('.thumb-btn');
-  if (!btn || btn.dataset.color === state.previewColor) return;
-  bumpStep('gallery');
-  withViewTransition(() => {
-    state.previewColor = btn.dataset.color;
-    state.color1 = btn.dataset.color;
-    updateStage();
-    updateOrderPricing();
-  });
 });
 
 function stepPreview(dir) {
@@ -780,7 +764,7 @@ function showSuccessView(orderId, nextOrderCode, payload) {
   const colorsText = c2 ? `${colorLabel(c1)} + ${colorLabel(c2)}` : colorLabel(c1);
 
   $('#success-ref').textContent = `#${orderId}`;
-  rewardCodeEl.textContent = nextOrderCode || 'Z1NEXT10';
+  rewardCodeEl.textContent = nextOrderCode || 'Z1NEXT5';
   rewardCopyBtn.textContent = t('copyCode');
 
   $('#success-summary').innerHTML = `
@@ -981,6 +965,19 @@ $('#look-prev')?.addEventListener('click', () => scrollLookBy(-1));
 $('#look-next')?.addEventListener('click', () => scrollLookBy(1));
 lookbookGrid.addEventListener('scroll', updateLookCounter, { passive: true });
 updateLookCounter();
+
+function openColorLightbox(colorId) {
+  const c = getColorById(colorId) || COLORS[0];
+  const caption = colorLabel(c);
+  lightboxImg.src = c.img;
+  lightboxImg.alt = caption;
+  lightboxCaption.textContent = caption;
+  lightbox.removeAttribute('data-closing');
+  lightbox.showModal();
+}
+
+color1PreviewBtn?.addEventListener('click', () => openColorLightbox(state.color1));
+color2PreviewBtn?.addEventListener('click', () => openColorLightbox(state.color2));
 
 lookbookGrid.addEventListener('click', (e) => {
   const item = e.target.closest('.look-item');
