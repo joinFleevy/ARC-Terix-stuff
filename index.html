@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap"></noscript>
   <link rel="preload" as="image" type="image/webp" imagesrcset="assets/images/hero-gorpcore-sm.webp 800w, assets/images/hero-gorpcore.webp 1400w" imagesizes="(min-width: 960px) 58vw, 100vw" fetchpriority="high">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <a href="#main" class="skip-link" data-i18n="skipToContent">الانتقال إلى المحتوى</a>
@@ -95,7 +95,7 @@
         <!-- Studio Gallery & Macro Diptych -->
         <div class="gallery-col">
           <figure class="stage-figure">
-            <div class="stage-frame">
+            <div class="stage-frame" id="stage-frame">
               <img
                 id="stage-img"
                 src="assets/images/col-orca.webp"
@@ -106,21 +106,48 @@
                 fetchpriority="low"
                 class="stage-img"
               >
-              <button type="button" class="stage-nav stage-prev" id="stage-prev" aria-label="Previous colorway">
+              <button type="button" class="stage-nav stage-prev" id="stage-prev" aria-label="Previous photo">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path d="M15 18l-6-6 6-6"/>
                 </svg>
               </button>
-              <button type="button" class="stage-nav stage-next" id="stage-next" aria-label="Next colorway">
+              <button type="button" class="stage-nav stage-next" id="stage-next" aria-label="Next photo">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path d="M9 18l6-6-6-6"/>
                 </svg>
               </button>
+
+              <!-- 2-Slide Toggle Pill (Studio / Real Worn or Detail) -->
+              <div class="stage-mode-pill" role="group" aria-label="View mode">
+                <button type="button" class="stage-mode-btn" id="stage-mode-studio" data-slide="0" aria-pressed="true" data-i18n="stageStudio">استوديو</button>
+                <button type="button" class="stage-mode-btn" id="stage-mode-alt" data-slide="1" aria-pressed="false" data-i18n="stageWorn">في الميدان</button>
+              </div>
             </div>
-            <figcaption class="stage-caption">
-              <span id="stage-name">أسود / أبيض</span>
-              <span class="num stage-counter" id="stage-counter">1 / 6</span>
-            </figcaption>
+
+            <div class="stage-dots" role="group" aria-label="Slide indicator">
+              <button type="button" class="stage-dot" id="stage-dot-0" data-slide="0" aria-pressed="true" aria-label="Studio photo"></button>
+              <button type="button" class="stage-dot" id="stage-dot-1" data-slide="1" aria-pressed="false" aria-label="Worn photo"></button>
+            </div>
+
+            <div class="stage-color-bar">
+              <div class="stage-slot-tabs" id="stage-slot-tabs" role="group" aria-label="Active colorway slot" hidden>
+                <button type="button" class="stage-slot-btn" id="stage-slot-1" data-slot="1" aria-pressed="true">
+                  <span class="slot-dot" id="slot-dot-1" aria-hidden="true"></span>
+                  <span id="slot-label-1">اللون 1: أسود / أبيض</span>
+                </button>
+                <button type="button" class="stage-slot-btn" id="stage-slot-2" data-slot="2" aria-pressed="false">
+                  <span class="slot-dot" id="slot-dot-2" aria-hidden="true"></span>
+                  <span id="slot-label-2">اللون 2: أسود / ذهبي</span>
+                </button>
+              </div>
+
+              <div class="stage-color-head">
+                <span class="stage-color-label" data-i18n="color1Label">اللون</span>
+                <span class="stage-color-value" id="stage-name">أسود / أبيض</span>
+              </div>
+
+              <div class="swatch-row stage-swatch-row" id="stage-swatches" role="group" aria-label="Choose colorway"></div>
+            </div>
           </figure>
 
           <!-- 2-Up Macro Detail Diptych (Desktop) -->
@@ -536,6 +563,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="app.js?v=2"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>

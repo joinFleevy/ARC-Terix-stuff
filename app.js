@@ -8,7 +8,7 @@ import {
   getWilayaByCode,
   isValidPromoCode,
   normalizePromoCode,
-} from './data/catalog.js?v=2';
+} from './data/catalog.js?v=3';
 import { STORE_CONFIG } from './data/config.js';
 
 /* ==========================================================================
@@ -33,6 +33,11 @@ const I18N = {
     color1LabelFirst: 'اللون الأول',
     color2Label: 'اللون الثاني',
     colorPreviewHint: 'اضغط على الصورة للتكبير',
+    stageStudio: 'استوديو',
+    stageWorn: 'في الميدان',
+    stageDetail: 'عن قرب',
+    slot1Prefix: 'اللون 1',
+    slot2Prefix: 'اللون 2',
     nameLabel: 'الاسم الكامل',
     namePlaceholder: 'أمين بن علي',
     nameError: 'اكتب الاسم الكامل (حرفين على الأقل).',
@@ -102,6 +107,11 @@ const I18N = {
     color1LabelFirst: 'Coloris 1',
     color2Label: 'Coloris 2',
     colorPreviewHint: 'Touchez l’aperçu pour agrandir',
+    stageStudio: 'Studio',
+    stageWorn: 'Porté',
+    stageDetail: 'Détail',
+    slot1Prefix: 'Coloris 1',
+    slot2Prefix: 'Coloris 2',
     nameLabel: 'Nom complet',
     namePlaceholder: 'Amine Benali',
     nameError: 'Entrez votre nom complet (au moins 2 caractères).',
@@ -304,6 +314,8 @@ const state = {
   wilayaCode: '',
   deliveryType: 'stop_desk',
   previewColor: 'orca',
+  previewSlide: 0, // 0 = Studio exact color, 1 = Real Worn / Macro Detail
+  activeColorSlot: 1, // 1 or 2 when qty === 2
   promoCode: '',
   submitting: false,
 };
@@ -337,9 +349,21 @@ const color2PreviewBtn = $('#color2-preview-btn');
 const color2PreviewImg = $('#color2-preview-img');
 const color1Swatches = $('#color1-swatches');
 const color2Swatches = $('#color2-swatches');
+const stageFrame = $('#stage-frame');
 const stageImg = $('#stage-img');
 const stageName = $('#stage-name');
-const stageCounter = $('#stage-counter');
+const stageSwatches = $('#stage-swatches');
+const stageModeStudio = $('#stage-mode-studio');
+const stageModeAlt = $('#stage-mode-alt');
+const stageDot0 = $('#stage-dot-0');
+const stageDot1 = $('#stage-dot-1');
+const stageSlotTabs = $('#stage-slot-tabs');
+const stageSlot1 = $('#stage-slot-1');
+const stageSlot2 = $('#stage-slot-2');
+const slotDot1 = $('#slot-dot-1');
+const slotDot2 = $('#slot-dot-2');
+const slotLabel1 = $('#slot-label-1');
+const slotLabel2 = $('#slot-label-2');
 const rateDesk = $('#rate-desk');
 const rateHome = $('#rate-home');
 const delayDesk = $('#delay-desk');
@@ -397,15 +421,46 @@ function renderWilayaOptions() {
 /* ==========================================================================
    Update Stage, Pricing & Language
    ========================================================================== */
+function getActiveStageColorId() {
+  return state.qty === 2 && state.activeColorSlot === 2 ? state.color2 : state.color1;
+}
+
 function updateStage() {
-  const idx = Math.max(0, COLORS.findIndex((c) => c.id === state.previewColor));
-  const c = COLORS[idx];
-  stageImg.src = c.img;
-  stageImg.alt = `ARC'TERYX BEANIES — ${colorLabel(c)}`;
-  stageImg.width = c.w;
-  stageImg.height = c.h;
+  const c = getColorById(state.previewColor) || COLORS[0];
+  const isAlt = state.previewSlide === 1 && Boolean(c.altImg);
+  const altLabel = c.altKind === 'detail' ? t('stageDetail') : t('stageWorn');
+
+  stageImg.src = isAlt ? c.altImg : c.img;
+  stageImg.alt = `ARC'TERYX BEANIES — ${colorLabel(c)} (${isAlt ? altLabel : t('stageStudio')})`;
+  stageImg.width = isAlt ? (c.altW || c.w) : c.w;
+  stageImg.height = isAlt ? (c.altH || c.h) : c.h;
+  stageImg.style.objectPosition = isAlt ? (c.altPos || '50% 30%') : '50% 42%';
+
   stageName.textContent = colorLabel(c);
-  stageCounter.textContent = `${idx + 1} / ${COLORS.length}`;
+  stageModeAlt.textContent = altLabel;
+  stageModeStudio.setAttribute('aria-pressed', String(!isAlt));
+  stageModeAlt.setAttribute('aria-pressed', String(isAlt));
+  stageDot0.setAttribute('aria-pressed', String(!isAlt));
+  stageDot1.setAttribute('aria-pressed', String(isAlt));
+
+  const activeStageId = getActiveStageColorId();
+  $$('#stage-swatches .swatch-circle-btn').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.color === activeStageId));
+  });
+
+  // 2-Piece slot tabs directly under the large preview
+  const isDuo = state.qty === 2;
+  stageSlotTabs.hidden = !isDuo;
+  if (isDuo) {
+    const c1 = getColorById(state.color1) || COLORS[0];
+    const c2 = getColorById(state.color2) || COLORS[1];
+    stageSlot1.setAttribute('aria-pressed', String(state.activeColorSlot === 1));
+    stageSlot2.setAttribute('aria-pressed', String(state.activeColorSlot === 2));
+    slotDot1.style.background = swatchGradient(c1);
+    slotDot2.style.background = swatchGradient(c2);
+    slotLabel1.textContent = `${t('slot1Prefix')}: ${colorLabel(c1, true)}`;
+    slotLabel2.textContent = `${t('slot2Prefix')}: ${colorLabel(c2, true)}`;
+  }
 }
 
 function updateOrderPricing() {
@@ -506,6 +561,7 @@ function applyLanguage(lang) {
     if (I18N[state.lang][key]) el.placeholder = I18N[state.lang][key];
   });
 
+  renderSwatchRow(stageSwatches, getActiveStageColorId());
   renderSwatchRow(color1Swatches, state.color1);
   renderSwatchRow(color2Swatches, state.color2);
   renderWilayaOptions();
@@ -687,25 +743,106 @@ $$('.lang-btn').forEach((btn) => {
   btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
 });
 
-function stepPreview(dir) {
-  const idx = COLORS.findIndex((c) => c.id === state.previewColor);
-  const nextColor = COLORS[(idx + dir + COLORS.length) % COLORS.length].id;
+function setStageSlide(slideIdx) {
+  const next = slideIdx === 1 ? 1 : 0;
+  if (next === state.previewSlide) return;
+  bumpStep('gallery');
   withViewTransition(() => {
-    state.previewColor = nextColor;
-    state.color1 = nextColor;
+    state.previewSlide = next;
+    updateStage();
+  });
+}
+
+function toggleStageSlide() {
+  setStageSlide(state.previewSlide === 0 ? 1 : 0);
+}
+
+$('#stage-prev').addEventListener('click', toggleStageSlide);
+$('#stage-next').addEventListener('click', toggleStageSlide);
+stageModeStudio.addEventListener('click', () => setStageSlide(0));
+stageModeAlt.addEventListener('click', () => setStageSlide(1));
+stageDot0.addEventListener('click', () => setStageSlide(0));
+stageDot1.addEventListener('click', () => setStageSlide(1));
+
+// Touch horizontal swipe on stage frame (Studio <-> Real Worn)
+let touchStartX = null;
+stageFrame.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches?.[0]?.clientX ?? null;
+}, { passive: true });
+stageFrame.addEventListener('touchend', (e) => {
+  if (touchStartX === null) return;
+  const endX = e.changedTouches?.[0]?.clientX ?? touchStartX;
+  const dx = endX - touchStartX;
+  touchStartX = null;
+  if (Math.abs(dx) > 42) toggleStageSlide();
+}, { passive: true });
+
+// 2-Piece slot tabs right under the stage
+stageSlot1.addEventListener('click', () => {
+  if (state.activeColorSlot === 1 && state.previewColor === state.color1 && state.previewSlide === 0) return;
+  withViewTransition(() => {
+    state.activeColorSlot = 1;
+    state.previewColor = state.color1;
+    state.previewSlide = 0;
+    updateStage();
+  });
+});
+
+stageSlot2.addEventListener('click', () => {
+  if (state.activeColorSlot === 2 && state.previewColor === state.color2 && state.previewSlide === 0) return;
+  withViewTransition(() => {
+    state.activeColorSlot = 2;
+    state.previewColor = state.color2;
+    state.previewSlide = 0;
+    updateStage();
+  });
+});
+
+// Stage swatches (zero-scroll Allbirds color picker)
+stageSwatches.addEventListener('click', (e) => {
+  const btn = e.target.closest('.swatch-circle-btn');
+  if (!btn) return;
+  const chosen = btn.dataset.color;
+  bumpStep('gallery');
+  withViewTransition(() => {
+    if (state.qty === 2 && state.activeColorSlot === 2) {
+      state.color2 = chosen;
+    } else {
+      state.color1 = chosen;
+    }
+    state.previewColor = chosen;
+    state.previewSlide = 0;
     updateStage();
     updateOrderPricing();
   });
+});
+
+// Desktop hover-label preview (Allbirds polish)
+function bindHoverColorPreview(container, labelEl, getSelectedId) {
+  container.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const btn = e.target.closest('.swatch-circle-btn');
+    const c = btn ? getColorById(btn.dataset.color) : null;
+    if (c) labelEl.textContent = colorLabel(c);
+  });
+  container.addEventListener('pointerleave', () => {
+    const c = getColorById(getSelectedId()) || COLORS[0];
+    labelEl.textContent = colorLabel(c);
+  });
 }
-$('#stage-prev').addEventListener('click', () => stepPreview(-1));
-$('#stage-next').addEventListener('click', () => stepPreview(1));
+
+bindHoverColorPreview(stageSwatches, stageName, () => state.previewColor);
+bindHoverColorPreview(color1Swatches, color1SelectedText, () => state.color1);
+bindHoverColorPreview(color2Swatches, color2SelectedText, () => state.color2);
 
 color1Swatches.addEventListener('click', (e) => {
   const btn = e.target.closest('.swatch-circle-btn');
-  if (!btn || (btn.dataset.color === state.color1 && btn.dataset.color === state.previewColor)) return;
+  if (!btn) return;
   withViewTransition(() => {
     state.color1 = btn.dataset.color;
+    state.activeColorSlot = 1;
     state.previewColor = btn.dataset.color;
+    state.previewSlide = 0;
     updateStage();
     updateOrderPricing();
   });
@@ -713,10 +850,12 @@ color1Swatches.addEventListener('click', (e) => {
 
 color2Swatches.addEventListener('click', (e) => {
   const btn = e.target.closest('.swatch-circle-btn');
-  if (!btn || (btn.dataset.color === state.color2 && btn.dataset.color === state.previewColor)) return;
+  if (!btn) return;
   withViewTransition(() => {
     state.color2 = btn.dataset.color;
+    state.activeColorSlot = 2;
     state.previewColor = btn.dataset.color;
+    state.previewSlide = 0;
     updateStage();
     updateOrderPricing();
   });
@@ -726,6 +865,11 @@ $$('input[name="qty"]').forEach((radio) => {
   radio.addEventListener('change', () => {
     withViewTransition(() => {
       state.qty = Number(radio.value) === 2 ? 2 : 1;
+      if (state.qty === 1) {
+        state.activeColorSlot = 1;
+        state.previewColor = state.color1;
+      }
+      updateStage();
       updateOrderPricing();
     });
   });
@@ -978,6 +1122,18 @@ function openColorLightbox(colorId) {
 
 color1PreviewBtn?.addEventListener('click', () => openColorLightbox(state.color1));
 color2PreviewBtn?.addEventListener('click', () => openColorLightbox(state.color2));
+stageImg?.addEventListener('click', () => {
+  const c = getColorById(state.previewColor) || COLORS[0];
+  const isAlt = state.previewSlide === 1 && Boolean(c.altImg);
+  const caption = isAlt
+    ? `${colorLabel(c)} — ${c.altKind === 'detail' ? t('stageDetail') : t('stageWorn')}`
+    : colorLabel(c);
+  lightboxImg.src = isAlt ? c.altImg : c.img;
+  lightboxImg.alt = caption;
+  lightboxCaption.textContent = caption;
+  lightbox.removeAttribute('data-closing');
+  lightbox.showModal();
+});
 
 lookbookGrid.addEventListener('click', (e) => {
   const item = e.target.closest('.look-item');
