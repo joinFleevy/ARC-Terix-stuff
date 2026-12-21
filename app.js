@@ -794,6 +794,7 @@ function showSuccessView(orderId, nextOrderCode, payload) {
 
   form.hidden = true;
   orderSuccess.hidden = false;
+  initiatedCheckout = true;
   orderCompleted = true;
   sendVisitBeacon();
   orderSuccess.focus();
@@ -1050,8 +1051,9 @@ function sendVisitBeacon() {
   } catch {
     // ignore
   }
+  updateScrollDepth();
   const timeOnPageSec = Math.max(0, Math.round((Date.now() - pageEnteredAt) / 1000));
-  if (timeOnPageSec < 3 && !orderCompleted) return;
+  if (timeOnPageSec < 2 && !orderCompleted && !initiatedCheckout) return;
   visitSent = true;
   try {
     sessionStorage.setItem('z1_visit_sent', '1');
@@ -1062,9 +1064,11 @@ function sendVisitBeacon() {
   const payload = {
     source: attribution.source,
     utmCampaign: attribution.utmCampaign,
-    timeOnPageSec: Math.max(3, timeOnPageSec),
+    timeOnPageSec: Math.max(1, timeOnPageSec),
     device: attribution.device,
     lang: state.lang,
+    maxScrollPct,
+    formStarted: Boolean(initiatedCheckout || orderCompleted),
   };
 
   try {
