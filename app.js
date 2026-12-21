@@ -49,7 +49,8 @@ const I18N = {
     addressLabelRequired: 'البلدية والعنوان',
     addressPlaceholder: 'البلدية، الحي...',
     addressError: 'أدخل البلدية والعنوان للتوصيل للمنزل.',
-    promoToggle: 'عندك كوبون تخفيض 10%؟',
+    promoLabel: 'كوبون التخفيض (10%)',
+    promoOptional: '(اختياري)',
     couponTitle: 'كوبون خصم 10% هدية مع كل طلبية',
     couponSub: 'تستعملو في طلبيتك الجاية من Z1',
     promoPlaceholder: 'Z1-10-XXXX',
@@ -57,7 +58,7 @@ const I18N = {
     promoRemove: 'إزالة',
     promoApplied: 'تم تطبيق خصم 10% على سعر المنتج.',
     promoInvalid: 'هذا الكود غير صحيح. تأكد من الحروف وجرّب مجدداً.',
-    promoDiscountLabel: 'كود التخفيض (-10%)',
+    promoDiscountLabel: 'كوبون التخفيض (-10%)',
     sumSubtotal: 'المنتج',
     sumShipping: 'التوصيل',
     sumSelectWilaya: 'اختر الولاية',
@@ -116,7 +117,8 @@ const I18N = {
     addressLabelRequired: 'Commune et adresse',
     addressPlaceholder: 'Commune, quartier...',
     addressError: 'Précisez la commune et l’adresse pour la livraison à domicile.',
-    promoToggle: 'Vous avez un coupon -10% ?',
+    promoLabel: 'Code coupon (-10%)',
+    promoOptional: '(optionnel)',
     couponTitle: 'Coupon -10% offert avec chaque commande',
     couponSub: 'Valable sur votre prochain achat Z1',
     promoPlaceholder: 'Z1-10-XXXX',
@@ -124,7 +126,7 @@ const I18N = {
     promoRemove: 'Retirer',
     promoApplied: 'Réduction de 10% appliquée sur le produit.',
     promoInvalid: 'Code promo invalide. Vérifiez et réessayez.',
-    promoDiscountLabel: 'Code promo (-10%)',
+    promoDiscountLabel: 'Coupon (-10%)',
     sumSubtotal: 'Sous-total',
     sumShipping: 'Livraison',
     sumSelectWilaya: 'Choisir wilaya',
@@ -241,17 +243,7 @@ function trackEvent(eventName, params = {}) {
 }
 
 function loadOptionalAnalytics() {
-  const { clarityProjectId, ga4MeasurementId, metaPixelId, tiktokPixelId, cloudflareAnalyticsToken } = STORE_CONFIG;
-
-  if (clarityProjectId) {
-    /* eslint-disable */
-    (function (c, l, a, r, i, t, y) {
-      c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-      t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i;
-      y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-    })(window, document, 'clarity', 'script', clarityProjectId);
-    /* eslint-enable */
-  }
+  const { ga4MeasurementId, metaPixelId, tiktokPixelId, cloudflareAnalyticsToken } = STORE_CONFIG;
 
   if (cloudflareAnalyticsToken) {
     const cf = document.createElement('script');
@@ -474,12 +466,14 @@ function updateOrderPricing() {
   sumSubtotal.textContent = money(pricing.subtotal);
 
   if (pricing.discount > 0 && pricing.promoCode) {
-    sumDiscountRow.hidden = false;
+    sumDiscountRow.classList.add('is-applied');
     sumDiscountLabel.textContent = `${t('promoDiscountLabel')} (${pricing.promoCode})`;
     sumDiscount.textContent = `-${money(pricing.discount)}`;
     promoApplyBtn.textContent = t('promoRemove');
   } else {
-    sumDiscountRow.hidden = true;
+    sumDiscountRow.classList.remove('is-applied');
+    sumDiscountLabel.textContent = t('promoDiscountLabel');
+    sumDiscount.textContent = '—';
     promoApplyBtn.textContent = t('promoApply');
   }
 
@@ -801,6 +795,7 @@ function showSuccessView(orderId, nextOrderCode, payload) {
   form.hidden = true;
   orderSuccess.hidden = false;
   orderCompleted = true;
+  sendVisitBeacon();
   orderSuccess.focus();
 
   trackEvent('Purchase', {
@@ -949,7 +944,44 @@ async function closeTopLayer(dialog) {
   dialog.close();
 }
 
-$('#lookbook-grid').addEventListener('click', (e) => {
+const lookbookGrid = $('#lookbook-grid');
+const lookCounter = $('#look-counter');
+const lookItems = $$('#lookbook-grid .look-item');
+
+function getActiveLookIndex() {
+  if (!lookItems.length) return 0;
+  const gridRect = lookbookGrid.getBoundingClientRect();
+  const centerX = gridRect.left + gridRect.width / 2;
+  let bestIdx = 0;
+  let bestDist = Infinity;
+  lookItems.forEach((item, idx) => {
+    const r = item.getBoundingClientRect();
+    const dist = Math.abs(r.left + r.width / 2 - centerX);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
+}
+
+function updateLookCounter() {
+  if (!lookCounter || !lookItems.length) return;
+  lookCounter.textContent = `${getActiveLookIndex() + 1} / ${lookItems.length}`;
+}
+
+function scrollLookBy(dir) {
+  const idx = getActiveLookIndex();
+  const next = Math.max(0, Math.min(lookItems.length - 1, idx + dir));
+  lookItems[next]?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+}
+
+$('#look-prev')?.addEventListener('click', () => scrollLookBy(-1));
+$('#look-next')?.addEventListener('click', () => scrollLookBy(1));
+lookbookGrid.addEventListener('scroll', updateLookCounter, { passive: true });
+updateLookCounter();
+
+lookbookGrid.addEventListener('click', (e) => {
   const item = e.target.closest('.look-item');
   if (!item) return;
   const caption = state.lang === 'fr' ? item.dataset.captionFr : item.dataset.captionAr;
@@ -1012,23 +1044,27 @@ if ('IntersectionObserver' in window && heroSection && orderSection && stickyBar
    Silent Visitor Tracking Beacon -> /api/visit (Telegram Bot)
    ========================================================================== */
 function sendVisitBeacon() {
-  if (visitSent || orderCompleted) return;
+  if (visitSent) return;
+  try {
+    if (sessionStorage.getItem('z1_visit_sent') === '1') return;
+  } catch {
+    // ignore
+  }
   const timeOnPageSec = Math.max(0, Math.round((Date.now() - pageEnteredAt) / 1000));
-  if (timeOnPageSec < 3) return;
+  if (timeOnPageSec < 3 && !orderCompleted) return;
   visitSent = true;
-  updateScrollDepth();
+  try {
+    sessionStorage.setItem('z1_visit_sent', '1');
+  } catch {
+    // ignore
+  }
 
-  const currentColor = getColorById(state.previewColor);
   const payload = {
     source: attribution.source,
     utmCampaign: attribution.utmCampaign,
-    timeOnPageSec,
-    maxScrollPct,
-    furthestStep,
-    colorViewed: currentColor ? currentColor.shortFr : '',
+    timeOnPageSec: Math.max(3, timeOnPageSec),
     device: attribution.device,
     lang: state.lang,
-    ordered: orderCompleted,
   };
 
   try {

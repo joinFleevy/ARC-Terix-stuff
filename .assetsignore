@@ -1,0 +1,17 @@
+worker.js
+lib/
+functions/
+api/
+migrations/
+dev-server.mjs
+wrangler.jsonc
+package.json
+README.md
+.env
+.env.*
+.dev.vars
+.z1-local-store.json
+.git/
+.wrangler/
+.gitignore
+.assetsignore

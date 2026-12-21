@@ -312,28 +312,28 @@
                 <div id="address-error" class="error-msg" data-i18n="addressError">أدخل البلدية والعنوان للتوصيل للمنزل.</div>
               </div>
 
-              <!-- Collapsible Promo Code (stays hidden by default so cold traffic doesn't bounce) -->
-              <details class="promo-disclosure" id="promo-disclosure">
-                <summary class="promo-summary" data-i18n="promoToggle">عندك كوبون تخفيض 10%؟</summary>
-                <div class="promo-body">
-                  <div class="promo-row">
-                    <input
-                      type="text"
-                      id="promo-input"
-                      name="promoCodeInput"
-                      dir="ltr"
-                      autocapitalize="characters"
-                      autocorrect="off"
-                      spellcheck="false"
-                      data-i18n-placeholder="promoPlaceholder"
-                      placeholder="Z1-10-XXXX"
-                      aria-label="Promo code"
-                    >
-                    <button type="button" id="promo-apply-btn" class="btn btn-outline promo-btn" data-i18n="promoApply">تطبيق</button>
-                  </div>
-                  <p class="promo-feedback" id="promo-feedback" aria-live="polite" hidden></p>
+              <!-- Always-Visible Coupon Field -->
+              <div class="field promo-field">
+                <label for="promo-input" class="field-label">
+                  <span data-i18n="promoLabel">كوبون التخفيض (10%)</span>
+                  <span class="label-hint" data-i18n="promoOptional">(اختياري)</span>
+                </label>
+                <div class="promo-row">
+                  <input
+                    type="text"
+                    id="promo-input"
+                    name="promoCodeInput"
+                    dir="ltr"
+                    autocapitalize="characters"
+                    autocorrect="off"
+                    spellcheck="false"
+                    data-i18n-placeholder="promoPlaceholder"
+                    placeholder="Z1-10-XXXX"
+                  >
+                  <button type="button" id="promo-apply-btn" class="btn btn-outline promo-btn" data-i18n="promoApply">تطبيق</button>
                 </div>
-              </details>
+                <p class="promo-feedback" id="promo-feedback" aria-live="polite" hidden></p>
+              </div>
 
               <!-- Minimal Receipt Summary -->
               <div class="receipt" aria-live="polite">
@@ -341,9 +341,9 @@
                   <span data-i18n="sumSubtotal">المنتج</span>
                   <span class="num" id="sum-subtotal">2&nbsp;800&nbsp;دج</span>
                 </div>
-                <div class="receipt-row receipt-discount" id="sum-discount-row" hidden>
-                  <span id="sum-discount-label">كود التخفيض (-10%)</span>
-                  <span class="num" id="sum-discount">-280&nbsp;دج</span>
+                <div class="receipt-row receipt-discount" id="sum-discount-row">
+                  <span id="sum-discount-label" data-i18n="promoDiscountLabel">كوبون التخفيض (-10%)</span>
+                  <span class="num" id="sum-discount">—</span>
                 </div>
                 <div class="receipt-row">
                   <span data-i18n="sumShipping">التوصيل</span>
@@ -421,7 +421,22 @@
     <section class="lookbook-section" id="lookbook" aria-labelledby="lookbook-title">
       <div class="lookbook-head">
         <h2 id="lookbook-title" class="lookbook-title" data-i18n="lookTitle">في الميدان</h2>
-        <span class="lookbook-hint" data-i18n="lookDesc">اضغط للتكبير</span>
+        <div class="lookbook-meta">
+          <span class="lookbook-hint" data-i18n="lookDesc">اضغط للتكبير</span>
+          <div class="lookbook-controls" aria-label="Lookbook navigation">
+            <button type="button" class="look-nav-btn" id="look-prev" aria-label="Previous photo">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M15 18l-6-6 6-6"/>
+              </svg>
+            </button>
+            <span class="look-counter num" id="look-counter">1 / 6</span>
+            <button type="button" class="look-nav-btn" id="look-next" aria-label="Next photo">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
       <div class="lookbook-grid" id="lookbook-grid">

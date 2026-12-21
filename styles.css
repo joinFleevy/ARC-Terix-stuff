@@ -949,32 +949,12 @@ select:focus {
   border-color: var(--line-strong);
 }
 
-/* Collapsible Promo Code */
-.promo-disclosure {
-  margin: 0.35rem 0 0.75rem;
+/* Always-Visible Coupon Field */
+.promo-field {
+  margin-block-start: 0.25rem;
+  margin-block-end: 1.1rem;
+  padding-block-start: 1rem;
   border-block-start: 1px solid var(--line);
-}
-
-.promo-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding-block: 0.7rem;
-  font-size: 0.84rem;
-  font-weight: 500;
-  color: var(--ink-secondary);
-  cursor: pointer;
-  list-style: none;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.promo-summary::-webkit-details-marker {
-  display: none;
-}
-
-.promo-body {
-  padding-block-end: 0.75rem;
 }
 
 .promo-row {
@@ -994,7 +974,7 @@ select:focus {
 }
 
 .promo-feedback {
-  margin: 0.45rem 0 0;
+  margin: 0.35rem 0 0;
   font-size: 0.82rem;
   font-weight: 500;
 }
@@ -1015,6 +995,10 @@ select:focus {
 }
 
 .receipt-discount {
+  color: var(--ink-secondary);
+}
+
+.receipt-discount.is-applied {
   color: var(--success);
   font-weight: 500;
 }
@@ -1217,9 +1201,16 @@ select:focus {
 
 .lookbook-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
   margin-block-end: 1.25rem;
+}
+
+.lookbook-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .lookbook-title {
@@ -1231,6 +1222,42 @@ select:focus {
 .lookbook-hint {
   font-size: 0.84rem;
   color: var(--ink-secondary);
+  display: none;
+}
+
+.lookbook-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.look-nav-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.look-nav-btn:active {
+  background: var(--bg-subtle);
+}
+
+html[dir="rtl"] .look-nav-btn svg {
+  transform: scaleX(-1);
+}
+
+.look-counter {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  min-width: 34px;
+  text-align: center;
 }
 
 .lookbook-grid {
@@ -1239,7 +1266,11 @@ select:focus {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.lookbook-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .look-item {
@@ -1588,6 +1619,12 @@ select:focus {
   }
   .lookbook-section {
     padding-block: 3.5rem 4.5rem;
+  }
+  .lookbook-hint {
+    display: inline;
+  }
+  .lookbook-controls {
+    display: none;
   }
   .lookbook-grid {
     display: grid;

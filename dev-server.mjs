@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handleOrderSubmission } from './lib/telegram-order.js';
 import { handleVisitBeacon } from './lib/telegram-visit.js';
+import { handleTelegramWebhook } from './lib/telegram-bot.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 4173);
@@ -39,7 +40,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-const BLOCKED_PREFIXES = ['/lib/', '/functions/', '/api/', '/.env', '/.git', '/dev-server.mjs'];
+const BLOCKED_PREFIXES = ['/lib/', '/functions/', '/api/', '/migrations/', '/worker.js', '/wrangler.jsonc', '/.env', '/.z1-local-store.json', '/.git', '/dev-server.mjs'];
 
 function readJsonBody(req, maxBytes = 64 * 1024) {
   return new Promise((resolve, reject) => {
@@ -69,6 +70,24 @@ function readJsonBody(req, maxBytes = 64 * 1024) {
 const server = http.createServer(async (req, res) => {
   const urlObj = new URL(req.url || '/', `http://127.0.0.1:${PORT}`);
   const pathname = decodeURIComponent(urlObj.pathname);
+
+  if (pathname === '/api/telegram-webhook') {
+    if (req.method !== 'POST') {
+      res.writeHead(405, { Allow: 'POST' });
+      res.end();
+      return;
+    }
+    try {
+      const update = await readJsonBody(req);
+      const result = await handleTelegramWebhook(update, process.env);
+      res.writeHead(result.status, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(result.body));
+    } catch {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false }));
+    }
+    return;
+  }
 
   if (pathname === '/api/visit') {
     if (req.method !== 'POST') {

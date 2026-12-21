@@ -3,5 +3,7 @@
 !.env.example
 .dev.vars
 node_modules/
+.z1-local-store.json
+.wrangler/
 .DS_Store
 Thumbs.db
