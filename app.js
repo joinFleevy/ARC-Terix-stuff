@@ -8,7 +8,7 @@ import {
   getWilayaByCode,
   isValidPromoCode,
   normalizePromoCode,
-} from './data/catalog.js';
+} from './data/catalog.js?v=2';
 import { STORE_CONFIG } from './data/config.js';
 
 /* ==========================================================================
