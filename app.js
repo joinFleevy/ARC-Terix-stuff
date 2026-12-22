@@ -1233,9 +1233,8 @@ function sendVisitBeacon() {
 
   try {
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/visit', blob);
-    } else {
+    const queued = navigator.sendBeacon ? navigator.sendBeacon('/api/visit', blob) : false;
+    if (!queued) {
       fetch('/api/visit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1252,6 +1251,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') sendVisitBeacon();
 });
 window.addEventListener('pagehide', sendVisitBeacon);
+window.addEventListener('beforeunload', sendVisitBeacon);
 
 /* ==========================================================================
    Boot

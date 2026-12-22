@@ -1,4 +1,4 @@
-import { handleVisitBeacon } from '../lib/telegram-visit.js';
+const DEFAULT_WORKER_ORIGIN = 'https://z1-store.kheroweb.workers.dev';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -6,18 +6,29 @@ export default async function handler(req, res) {
     return res.status(405).end();
   }
 
-  let payload = req.body;
-  if (typeof payload === 'string') {
-    try {
-      payload = JSON.parse(payload);
-    } catch {
-      return res.status(204).end();
-    }
+  let bodyStr = '{}';
+  if (typeof req.body === 'string') {
+    bodyStr = req.body || '{}';
+  } else if (req.body && typeof req.body === 'object') {
+    bodyStr = JSON.stringify(req.body);
   }
 
+  const origin = String(process.env.CF_WORKER_ORIGIN || DEFAULT_WORKER_ORIGIN).replace(/\/+$/, '');
   const ua = req.headers?.['user-agent'] || '';
-  const result = await handleVisitBeacon(payload, process.env, ua);
+
+  try {
+    await fetch(`${origin}/api/visit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'User-Agent': ua,
+      },
+      body: bodyStr,
+    });
+  } catch (err) {
+    console.error('Failed to proxy /api/visit to Worker:', err?.message || err);
+  }
+
   res.setHeader('Cache-Control', 'no-store');
-  if (result.status === 204) return res.status(204).end();
-  return res.status(result.status).json(result.body);
+  return res.status(204).end();
 }
