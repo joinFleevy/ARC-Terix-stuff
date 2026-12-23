@@ -31,7 +31,7 @@ export default {
           headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' },
         });
       } catch (err) {
-        ctx.waitUntil(notifyAdminsProblem(env, 'Erreur /api/order', err?.message || String(err)));
+        ctx.waitUntil(notifyAdminsProblem(env, 'Error /api/order', err?.message || String(err)));
         return new Response(JSON.stringify({ ok: false, error: 'Invalid request body.' }), {
           status: 400,
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
@@ -70,7 +70,7 @@ export default {
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
         });
       } catch (err) {
-        ctx.waitUntil(notifyAdminsProblem(env, 'Erreur Webhook Bot', err?.message || String(err)));
+        ctx.waitUntil(notifyAdminsProblem(env, 'Bot Webhook Error', err?.message || String(err)));
         return new Response(JSON.stringify({ ok: false }), { status: 200 });
       }
     }
@@ -81,7 +81,7 @@ export default {
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(
       sendNightlyReport(env).catch((err) =>
-        notifyAdminsProblem(env, 'Erreur Résumé Nocturne', err?.message || String(err))
+        notifyAdminsProblem(env, 'Nightly Summary Error', err?.message || String(err))
       )
     );
   },
