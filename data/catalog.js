@@ -1,5 +1,5 @@
-export const PRICE_1 = 2800;
-export const PRICE_2 = 5200;
+export const PRICE_1 = 2700;
+export const PRICE_2 = 5000;
 export const PACK_2_SAVINGS = PRICE_1 * 2 - PRICE_2; // 400 DA
 export const PROMO_DISCOUNT_RATE = 0.05; // 5% off product subtotal (not shipping)
 export const VALID_STATIC_PROMOS = ['Z1VIP5', 'Z1NEXT5', 'ARC5', 'Z1VIP10', 'Z1NEXT10', 'ARC10'];
@@ -63,10 +63,10 @@ export const COLORS = [
     thumb: 'assets/images/col-dark-magic-thumb.webp',
     w: 864,
     h: 1151,
-    altImg: 'assets/images/lookbook-ridge.webp',
-    altW: 1200,
-    altH: 1439,
-    altPos: '50% 20%',
+    altImg: 'assets/images/worn-dark-magic.webp',
+    altW: 864,
+    altH: 1152,
+    altPos: '50% 22%',
     altKind: 'worn',
   },
   {
@@ -82,10 +82,10 @@ export const COLORS = [
     thumb: 'assets/images/col-navy-thumb.webp',
     w: 960,
     h: 1280,
-    altImg: 'assets/images/lookbook-duo-2.webp',
-    altW: 1200,
-    altH: 1600,
-    altPos: '28% 28%',
+    altImg: 'assets/images/worn-navy.webp',
+    altW: 864,
+    altH: 1151,
+    altPos: '50% 22%',
     altKind: 'worn',
   },
   {
@@ -120,10 +120,10 @@ export const COLORS = [
     thumb: 'assets/images/col-stone-thumb.webp',
     w: 864,
     h: 1151,
-    altImg: 'assets/images/lookbook-stone.webp',
+    altImg: 'assets/images/worn-stone.webp',
     altW: 864,
-    altH: 1151,
-    altPos: '50% 34%',
+    altH: 1152,
+    altPos: '50% 24%',
     altKind: 'worn',
   },
   {
@@ -139,11 +139,11 @@ export const COLORS = [
     thumb: 'assets/images/col-chalk-thumb.webp',
     w: 960,
     h: 1280,
-    altImg: 'assets/images/lineup-flat.webp',
+    altImg: 'assets/images/worn-chalk.webp',
     altW: 864,
-    altH: 1151,
-    altPos: '50% 50%',
-    altKind: 'detail',
+    altH: 1152,
+    altPos: '50% 18%',
+    altKind: 'worn',
   },
 ];
 

@@ -3,8 +3,8 @@
 Bilingual (**Arabic / Darja RTL** + **French LTR**) minimal editorial storefront for **Z1**, with exact **58-wilaya World Express (Djelfa)** COD pricing, a **10% next-order coupon system**, **D1-backed visitor analytics**, **automated nightly Telegram reports**, and on-demand **`📊 Stats` / `📦 Show Orders`** bot commands.
 
 ## Pricing & Promo Codes
-- **1 piece:** `2 800 DA`
-- **2 pieces:** `5 200 DA` (saves `400 DA` + 1 delivery fee)
+- **1 piece:** `2 700 DA`
+- **2 pieces:** `5 000 DA` (saves `400 DA` + 1 delivery fee)
 - **10% Coupons:** Applied to product subtotal only (never shipping).
   - Built-in codes: `Z1VIP10`, `Z1NEXT10`, `ARC10` (plus extra comma-separated codes in `PROMO_CODES`).
   - Every order auto-generates a unique **`Z1-10-XXXX`** code for the buyer's next order, shown on screen AND embedded inside the pre-filled **WhatsApp confirmation link** in Telegram.
