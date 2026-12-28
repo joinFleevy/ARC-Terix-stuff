@@ -8,7 +8,7 @@ import {
   getWilayaByCode,
   isValidPromoCode,
   normalizePromoCode,
-} from './data/catalog.js?v=5';
+} from './data/catalog.js?v=6';
 import { STORE_CONFIG } from './data/config.js';
 
 /* ==========================================================================
@@ -71,6 +71,8 @@ const I18N = {
     promoApplied: 'تم تطبيق خصم 5% على سعر المنتج.',
     promoInvalid: 'هذا الكود غير صحيح. تأكد من الحروف وجرّب مجدداً.',
     promoDiscountLabel: 'كوبون التخفيض (5%)',
+    sumColorsSingle: 'اللون',
+    sumColorsDuo: 'الألوان',
     sumSubtotal: 'المنتج',
     sumShipping: 'التوصيل',
     sumSelectWilaya: 'اختر الولاية',
@@ -151,6 +153,8 @@ const I18N = {
     promoApplied: 'Réduction de 5% appliquée sur le produit.',
     promoInvalid: 'Code promo invalide. Vérifiez et réessayez.',
     promoDiscountLabel: 'Coupon (-5%)',
+    sumColorsSingle: 'Coloris',
+    sumColorsDuo: 'Coloris',
     sumSubtotal: 'Sous-total',
     sumShipping: 'Livraison',
     sumSelectWilaya: 'Choisir wilaya',
@@ -383,6 +387,8 @@ const delayHome = $('#delay-home');
 const promoInput = $('#promo-input');
 const promoApplyBtn = $('#promo-apply-btn');
 const promoFeedback = $('#promo-feedback');
+const sumColorsLabel = $('#sum-colors-label');
+const sumColors = $('#sum-colors');
 const sumSubtotal = $('#sum-subtotal');
 const sumDiscountRow = $('#sum-discount-row');
 const sumDiscountLabel = $('#sum-discount-label');
@@ -525,6 +531,13 @@ function updateOrderPricing() {
   $('#pack1-price').textContent = money(PRICE_1);
   $('#pack2-price').textContent = money(PRICE_2);
   headerLivePrice.textContent = money(pricing.discountedSubtotal);
+  if (sumColorsLabel) {
+    sumColorsLabel.textContent = state.qty === 2 ? t('sumColorsDuo') : t('sumColorsSingle');
+  }
+  if (sumColors) {
+    sumColors.textContent =
+      state.qty === 2 ? `${colorLabel(c1, true)} + ${colorLabel(c2, true)}` : colorLabel(c1, true);
+  }
   sumSubtotal.textContent = money(pricing.subtotal);
 
   if (pricing.discount > 0 && pricing.promoCode) {
@@ -1146,6 +1159,20 @@ stageImg?.addEventListener('click', () => {
   lightbox.removeAttribute('data-closing');
   lightbox.showModal();
 });
+
+const detailStrip = $('#detail-strip');
+if (detailStrip) {
+  detailStrip.addEventListener('click', (e) => {
+    const btn = e.target.closest('.detail-btn');
+    if (!btn) return;
+    const caption = state.lang === 'fr' ? btn.dataset.captionFr : btn.dataset.captionAr;
+    lightboxImg.src = btn.dataset.full;
+    lightboxImg.alt = caption;
+    lightboxCaption.textContent = caption;
+    lightbox.removeAttribute('data-closing');
+    lightbox.showModal();
+  });
+}
 
 lookbookGrid.addEventListener('click', (e) => {
   const item = e.target.closest('.look-item');

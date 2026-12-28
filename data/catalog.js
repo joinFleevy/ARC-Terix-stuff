@@ -101,10 +101,10 @@ export const COLORS = [
     thumb: 'assets/images/col-charcoal-thumb.webp',
     w: 960,
     h: 1280,
-    altImg: 'assets/images/detail-knit.webp',
+    altImg: 'assets/images/lineup-flat.webp',
     altW: 864,
     altH: 1151,
-    altPos: '50% 50%',
+    altPos: '28% 35%',
     altKind: 'detail',
   },
   {
